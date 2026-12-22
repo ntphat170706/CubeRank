@@ -3,8 +3,10 @@
 import csv
 from itertools import groupby
 
+from app.engine.xep_hang import BoXepHang
+from app.models.the_thuc import EVENTS, FORMATS
+
 from .db import ROOT, make_card, read_cards
-from .scoring import EVENTS, FORMATS
 
 ARCHIVE = ROOT / "data" / "vietnam_2025.csv"
 LABELS = {"1": "Vòng 1", "2": "Vòng 2", "s": "Bán kết", "f": "Chung kết"}
@@ -81,7 +83,7 @@ def import_archive(db):
                 expected[card] = (int(row["rank"]), best if best > 0 else None, score or None)
                 stream.extend((card, i, t) for i, t in enumerate(xs, 1))
             save_times(db, rnd, stream)
-            actual = fmt.xep_hang(read_cards(db, rnd, len(stream)))
+            actual = BoXepHang(fmt).xep_hang(read_cards(db, rnd, len(stream)))
             if {
                 r.phieu.ma_phieu: (r.thu_hang, r.nhanh_nhat, r.thanh_tich) for r in actual
             } != expected:

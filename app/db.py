@@ -7,7 +7,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from .scoring import LuotThi, PhieuThi
+from app.models.the_thuc import LuotThi, PhieuThi
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "runtime" / "cuberank.db"

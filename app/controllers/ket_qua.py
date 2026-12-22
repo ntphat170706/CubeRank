@@ -3,13 +3,13 @@
 import asyncio
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
-from . import schemas as s
-from . import service
-from .access import DB, Admin, User, Viewer
-from .db import database
+from app import schemas as s
+from app.access import DB, Admin, User, Viewer
+from app.db import database
+from app.services import ket_qua as service
 
 router = APIRouter(prefix="/api", tags=["Kết quả"])
 
@@ -47,13 +47,7 @@ def compare(rid: int, before: int, after: int, db: DB, user: Viewer):
 
 @router.get("/rounds/{rid}/history", summary="Xem lịch sử nhập và sửa điểm")
 def history(rid: int, db: DB, admin: Admin):
-    service.get_round(db, rid)
-    return [
-        dict(r)
-        for r in db.execute(
-            "SELECT * FROM revisions WHERE round_id=? ORDER BY version DESC", (rid,)
-        )
-    ]
+    return service.history(db, rid)
 
 
 @router.post("/rounds/{rid}/cards/{cid}/attempts", status_code=201, summary="Ghi lượt thi")
@@ -73,45 +67,17 @@ def finish(rid: int, body: s.PhienBan, db: DB, admin: Admin):
 
 @router.post("/cards/{cid}/appeals", status_code=201, summary="Gửi yêu cầu kiểm tra điểm")
 def appeal(cid: int, body: s.NoiDungTraSoat, db: DB, user: User):
-    item = db.execute(
-        """SELECT c.round_id FROM cards c JOIN registrations g ON c.registration_id=g.id
-        WHERE c.id=? AND g.user_id=?""",
-        (cid, user["id"]),
-    ).fetchone()
-    if not item:
-        raise HTTPException(403, "Chỉ được yêu cầu kiểm tra phiếu của mình")
-    rnd = service.get_round(db, item[0])
-    if rnd["state"] != "live":
-        raise HTTPException(409, "Vòng chưa mở hoặc đã khóa")
-    return {
-        "id": db.execute(
-            "INSERT INTO appeals(card_id,message) VALUES(?,?)", (cid, body.message)
-        ).lastrowid
-    }
+    return service.appeal(db, cid, user["id"], body.message)
 
 
 @router.get("/appeals", summary="Xem yêu cầu kiểm tra theo quyền")
 def appeals(db: DB, user: User):
-    return [
-        dict(r)
-        for r in db.execute(
-            """SELECT p.*, c.round_id FROM appeals p
-        JOIN cards c ON c.id=p.card_id JOIN registrations g ON c.registration_id=g.id
-        WHERE ? OR g.user_id=? ORDER BY p.id DESC""",
-            (privileged(user), user["id"]),
-        )
-    ]
+    return service.appeals(db, privileged(user), user["id"])
 
 
 @router.put("/appeals/{aid}", summary="Phản hồi yêu cầu kiểm tra")
 def resolve(aid: int, body: s.NoiDungTraSoat, db: DB, admin: Admin):
-    count = db.execute(
-        "UPDATE appeals SET reviewer=?,response=? WHERE id=? AND response IS NULL",
-        (admin["id"], body.message, aid),
-    ).rowcount
-    if count != 1:
-        raise HTTPException(409, "Yêu cầu không còn mở")
-    return {"id": aid, "response": body.message}
+    return service.resolve(db, aid, admin["id"], body.message)
 
 
 def public_state(path, rid):

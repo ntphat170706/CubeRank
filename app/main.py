@@ -8,7 +8,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import catalog, live
+from .controllers import giai_dau as catalog
+from .controllers import ket_qua as live
 from .db import DEFAULT, ROOT, initialize
 
 
@@ -20,7 +21,7 @@ def create_app(path=DEFAULT, *, admin_password=None, seed=True):
 
     app = FastAPI(
         title="CubeRank Live",
-        version="1.0",
+        version="1.1",
         lifespan=lifespan,
         description="IE221 · Điểm thời gian dùng 1/100 giây. DNF = -1, DNS = -2. Đăng nhập và dán access_token vào Authorize.",
     )

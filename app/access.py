@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .db import database, token_hash
+from .repositories.tai_khoan import tim_phien
 
 
 def connection(request: Request):
@@ -19,11 +20,7 @@ bearer = HTTPBearer(auto_error=False)
 
 def identity(db: DB, auth: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
     if auth:
-        row = db.execute(
-            """SELECT a.id,a.username,a.name,a.role,s.digest FROM accounts a
-            JOIN sessions s ON s.user_id=a.id WHERE s.digest=? AND s.expires>?""",
-            (token_hash(auth.credentials), int(time.time())),
-        ).fetchone()
+        row = tim_phien(db, token_hash(auth.credentials), int(time.time()))
         if row:
             return dict(row)
         raise HTTPException(401, "Phiên đã hết hạn hoặc không hợp lệ")
