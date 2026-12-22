@@ -8,7 +8,7 @@ Mỗi vòng đi từ draft đến live rồi final. Không chỉnh sửa kho WCA
 
 ## Sơ đồ chức năng
 
-Sơ đồ nhóm theo công việc của người dùng. Một chức năng có thể cần nhiều API. Danh sách dưới đây gồm 6 nhóm chức năng và 25 thao tác trên 24 mẫu URL, trong đó có một kênh SSE.
+Sơ đồ nhóm theo công việc của người dùng. Một chức năng có thể cần nhiều API. Danh sách dưới đây gồm 6 nhóm chức năng và 26 thao tác trên 25 mẫu URL, trong đó có một kênh SSE.
 
 ```mermaid
 flowchart TB
@@ -22,7 +22,7 @@ flowchart TB
     C --> C1[Danh mục, tạo giải, thêm nội dung và vòng, mở vòng, tạo bản mẫu]
     D --> D1[Nộp, xem, duyệt và rút đơn]
     E --> E1[Ghi, sửa, xem lịch sử và chốt vòng]
-    F --> F1[Bảng hạng, so sánh, mốc vượt và cập nhật trực tiếp]
+    F --> F1[Bảng hạng, giải thích, so sánh, mốc vượt và cập nhật trực tiếp]
     G --> G1[Phiếu cá nhân, gửi yêu cầu, xem và trả lời]
 ```
 
@@ -46,6 +46,7 @@ class PhieuThi {
     +str ten_thi_sinh
     +tuple cac_luot
     +bool dung_som
+    +xac_dinh_luot(so_luot, sua_luot) int
 }
 class KetQua {
     +PhieuThi phieu
@@ -53,27 +54,50 @@ class KetQua {
     +int thanh_tich
     +str trang_thai
     +int thu_hang
+    +tuple luot_duoc_tinh
 }
 class TheThuc {
     <<abstract>>
     +int so_luot
-    +tinh_thanh_tich(hop_le) int*
+    +tinh_thanh_tich(hop_le) tuple*
     +cham_phieu(phieu) KetQua
-    +khoa_xep_hang(ket_qua) tuple
+}
+class VongThi {
+    +str trang_thai
+    +int phien_ban
+    +bool cong_khai
+    +bool luu_tru
+    +tu_ban_ghi(row) VongThi$
+    +duoc_xem(la_btc) bool
+    +kiem_tra_mo(ds, da_duyet)
+    +kiem_tra_ghi(phien_ban)
+    +kiem_tra_chot(ds_phieu, so_luot, con_tra_soat)
+}
+class YeuCauTraSoat {
+    +int ma_chu_phieu
+    +str trang_thai_vong
+    +kiem_tra_gui(ma_nguoi_gui)
+}
+class BoXepHang {
+    +TheThuc the_thuc
+    +khoa_xep_hang(ket_qua) tuple$
     +xep_hang(ds_phieu) list
 }
 class TrungBinhLoaiBien5 {
     +int so_luot = 5
-    +tinh_thanh_tich(hop_le) int
+    +tinh_thanh_tich(hop_le) tuple
+}
+class PhanTichLuotCuoi {
+    +TrungBinhLoaiBien5 the_thuc
     +tim_moc_vuot(phieu, doi_thu) dict
 }
 class TrungBinh3 {
     +int so_luot = 3
-    +tinh_thanh_tich(hop_le) int
+    +tinh_thanh_tich(hop_le) tuple
 }
 class TotNhat3 {
     +int so_luot = 3
-    +tinh_thanh_tich(hop_le) int
+    +tinh_thanh_tich(hop_le) tuple
 }
 PhieuThi "1" *-- "0..5" LuotThi : cac_luot
 KetQua --> "1" PhieuThi : phieu
@@ -81,11 +105,15 @@ TheThuc <|-- TrungBinhLoaiBien5
 TheThuc <|-- TrungBinh3
 TheThuc <|-- TotNhat3
 TheThuc ..> PhieuThi : cham_phieu
-TheThuc ..> KetQua : xep_hang
-TrungBinhLoaiBien5 ..> KetQua : tim_moc_vuot
+TheThuc ..> KetQua : cham_phieu
+BoXepHang --> TheThuc : the_thuc
+BoXepHang ..> KetQua : xep_hang
+PhanTichLuotCuoi --> TrungBinhLoaiBien5 : the_thuc
+PhanTichLuotCuoi ..> BoXepHang : khoa_xep_hang
+VongThi ..> PhieuThi : kiem_tra_chot
 ```
 
-LuotThi, PhieuThi và KetQua bất biến. Các trường nhanh_nhat, thanh_tich, thu_hang có thể chưa có giá trị. TheThuc gom các bước dùng chung gồm kiểm tra số lượt, lọc kết quả hợp lệ, tính lượt tốt nhất và xếp hạng. tinh_thanh_tich là phương thức trừu tượng. Ví dụ, TrungBinh3 cần đủ ba lượt hợp lệ, TrungBinhLoaiBien5 cho phép một DNF. Cách này tương ứng với đa hình trong BTTH4.
+LuotThi, PhieuThi và KetQua bất biến. Các trường nhanh_nhat, thanh_tich, thu_hang có thể chưa có giá trị. TheThuc gom các bước dùng chung gồm kiểm tra số lượt, lọc kết quả hợp lệ, tính lượt tốt nhất và giữ số thứ tự lượt được tính. tinh_thanh_tich là phương thức trừu tượng. Ví dụ, TrungBinh3 cần đủ ba lượt hợp lệ, TrungBinhLoaiBien5 cho phép một DNF. BoXepHang gọi cùng giao diện chấm phiếu cho cả ba thể thức. PhanTichLuotCuoi dùng lại khóa so sánh của BoXepHang. API giải thích đọc chính các lượt được chọn trong KetQua và có thể xem lại theo phiên bản.
 
 ### Các lớp nhận dữ liệu ở tầng API
 
@@ -233,26 +261,25 @@ Khóa ngoại ghép của cards bảo đảm phiếu, vòng thi và đăng ký c
 
 ```mermaid
 flowchart LR
-    client[Swagger · Postman · Trình duyệt] --> routes[catalog.py và live.py]
+    client[Swagger · Postman · Trình duyệt] --> routes[controllers]
     routes --> access[access.py và schemas.py]
-    routes --> service[service.py]
-    service --> model[scoring.py]
-    service --> storage[db.py và SQLite]
-    routes --> storage
+    routes --> service[services]
+    service --> model[models và engine]
+    service --> storage[repositories, db.py và SQLite]
     service --> routes
     routes --> view[JSON và web/app.js]
     view --> client
 ```
 
-Model bao gồm đối tượng nghiệp vụ và lưu trữ. Controller gồm các hàm route của FastAPI. View bao gồm biểu diễn JSON và bảng điểm HTML. Service xử lý các ca sử dụng quan trọng. CRUD đơn giản trong catalog.py gọi SQL trực tiếp. Đây là cấu trúc MVC điều chỉnh cho API, không thêm các lớp Controller rỗng chỉ để đặt tên.
+Model bao gồm đối tượng nghiệp vụ và lưu trữ. Controller gồm các hàm route của FastAPI. View bao gồm biểu diễn JSON và bảng điểm HTML. Service xử lý các ca sử dụng quan trọng. Controller và service không thực thi SQL trực tiếp. Các truy vấn nằm ở repositories, db.py và quy trình nạp dữ liệu seed.py.
 
 ## Trình tự cập nhật trực tiếp
 
 ```mermaid
 sequenceDiagram
     actor Admin as Ban tổ chức
-    participant API as live.py
-    participant Service as service.py
+    participant API as controllers/ket_qua.py
+    participant Service as services/ket_qua.py
     participant DB as SQLite
     participant SSE as Kênh SSE
     actor Fan as Khán giả

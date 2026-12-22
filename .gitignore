@@ -6,3 +6,14 @@ runtime/
 *.pyc
 *.log
 .env
+
+.env.*
+*.db
+*.db-*
+*.sqlite*
+*.admin.txt
+*.thisinh.txt
+node_modules/
+.idea/
+.vscode/
+*.postman_environment.json

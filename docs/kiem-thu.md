@@ -7,13 +7,15 @@
 | Phần | Ca kiểm thử | Kết quả |
 |---|---|---|
 | [Lớp tính điểm](../tests/test_scoring.py) | 20 trường hợp tính Ao5, Mo3, Bo3, DNF, DNS, làm tròn, phạt, hạng bằng nhau, thiếu và thừa lượt, mốc vượt | 20/20 |
-| [API và SQLite](../tests/test_api.py) | Kho dữ liệu, phiên đăng nhập, vòng đời giải, phát lại, ghi đồng thời, rollback, mở lại ứng dụng, dừng sớm, chuyển nhãn và lỗi tiếng Việt | 10/10 |
-| [Dữ liệu Postman](../tests/test_collection.py) | Phát tuần tự 33 HTTP request từ JSON vào TestClient, thay biến và kiểm tra mã phản hồi | 1/1 |
-| [Newman 6.2.1](ket-qua-newman.txt) | Chạy 33 request HTTP trên máy chủ tạm, gồm cả JavaScript trước và sau request | 39/39 phép kiểm tra |
-| [Hai cửa sổ Chrome](../tests/browser_check.py) | Đăng nhập, ghi và sửa điểm, khán giả tự cập nhật, tua lại, đổi vòng, kiểm tra chiều rộng màn hình 390 px | Đạt |
-| Chất lượng mã Python | Ruff kiểm tra 18 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
+| [API và SQLite](../tests/test_api.py) | Kho dữ liệu, phiên đăng nhập, vòng đời giải, phát lại, ghi đồng thời, rollback, mở lại ứng dụng, dừng sớm, chuyển nhãn và lỗi tiếng Việt | 12/12 |
+| [Thuật toán và vòng thi](../tests/test_engine.py) | Chọn lượt trùng, phạt, đồng hạng, duyệt tuần tự 59.999 giá trị cho từng tình huống trong 6 bộ dữ liệu, từ chối mở vòng sai | 18/18 |
+| [Cài đặt](../tests/test_setup.py) | Đăng nhập hai vai trò, kiểm tra ranh giới SQL và đồng bộ đặc tả API | 3/3 |
+| [Dữ liệu Postman](../tests/test_collection.py) | Phát tuần tự 34 HTTP request từ JSON vào TestClient, thay biến và kiểm tra mã phản hồi | 1/1 |
+| [Newman 6.2.1](ket-qua-newman.txt) | Chạy 34 request HTTP trên máy chủ tạm, gồm cả JavaScript trước và sau request | 43/43 phép kiểm tra |
+| [Hai cửa sổ Chrome](../tests/browser_check.py) | Đăng nhập, ghi và sửa điểm, khán giả tự cập nhật, giải thích điểm, ngắt và kết nối lại, tua lại, đổi vòng, kiểm tra chiều rộng màn hình 390 px | Đạt |
+| Chất lượng mã Python | Ruff kiểm tra 34 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
 
-Tổng cộng 31 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome và Newman chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau chỉnh sửa](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
+Tổng cộng 54 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome và Newman chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau khi kết nối lại](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
 
 ## Tái lập từ thư mục CubeRank
 
@@ -51,6 +53,8 @@ Muốn chạy bằng Postman, nhập [Collection](CubeRank.postman_collection.js
 | KT08 | Cập nhật phiên bản rồi cố ý ghi trạng thái không hợp lệ trong cùng giao dịch | Toàn bộ giao dịch được hoàn tác |
 | KT09 | Lưu lượt, đóng ứng dụng và khởi tạo lại cùng CSDL | JSON bảng hạng v80 giữ nguyên, không nhập trùng kho kết quả |
 | KT10 | Phát lại phiếu bị dừng sớm ngay trước và sau lượt cuối được ghi nhận | Trạng thái chuyển từ pending sang cutoff, tránh tiết lộ kết quả trước thời điểm phát lại |
+| KT11 | Kiểm tra phiếu K ở phiên bản 79, 80, 81 và phiên bản ngoài phạm vi | Giải thích khớp với bảng hạng ở từng phiên bản, phiên bản sai trả 404 |
+| KT12 | Gửi đồng thời thao tác sửa và chốt từ v80 | Một yêu cầu thành công, một yêu cầu bị từ chối với 409. CSDL ở trạng thái chốt v80 hoặc đang thi v81 |
 
 ## Cách chứng minh kết quả bằng tay
 

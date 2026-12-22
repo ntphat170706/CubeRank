@@ -4,11 +4,11 @@ Ngày kiểm tra 22/12/2026. Tài liệu dùng để soát trước khi nộp, k
 
 ## Căn cứ trong thư mục môn
 
-- [Hướng dẫn làm đồ án](../../Tai_lieu/Huớg%20dẫn%20cách%20làm%20đồ%20án%20môn.docx), mục I, II, III.1–4.
-- [Đề cương 2023–2024](../../Tai_lieu/IE221_HK2_2023-2024.pdf), trang 5–6, mục A4. Đồ án chiếm 50%. Phân bổ A1 và A3 giữa mục 5 và 6 không thống nhất, cả hai cùng ghi A4 là 50%.
-- [Mẫu báo cáo](../../Tai_lieu/Template_IE221_New.docx), các phần Giới thiệu, Kết luận, Tài liệu tham khảo, Phụ lục và lưu ý nộp bài.
-- [Gói tài liệu](../../Tai_lieu/drive-download-20260908T063302Z-1-001.zip), Do_an/Slide.pptx, bài 01 trang PDF 25, bài 08 trang PDF 5–6, bài 09 MVC và mã mẫu MVC. Đối chiếu thêm ảnh giảng trên lớp về lớp Phuong và bài BTTH4.
-- [Ảnh thư mục nộp mẫu](../../nội%20dung%20cần%20phải%20nạp%20cho%20đồ%20án%20cuối%20kì.png). Đây là ví dụ tên tệp, có điểm khác với mẫu Word.
+- Hướng dẫn làm đồ án, mục I, II, III.1–4.
+- Đề cương 2023–2024, trang 5–6, mục A4. Đồ án chiếm 50%. Phân bổ A1 và A3 giữa mục 5 và 6 không thống nhất, cả hai cùng ghi A4 là 50%.
+- Mẫu báo cáo, các phần Giới thiệu, Kết luận, Tài liệu tham khảo, Phụ lục và lưu ý nộp bài.
+- Gói tài liệu, Do_an/Slide.pptx, bài 01 trang PDF 25, bài 08 trang PDF 5–6, bài 09 MVC và mã mẫu MVC. Đối chiếu thêm ảnh giảng trên lớp về lớp Phuong và bài BTTH4.
+- Ảnh thư mục nộp mẫu. Đây là ví dụ tên tệp, có điểm khác với mẫu Word.
 
 ## Sản phẩm và minh chứng
 
@@ -16,11 +16,11 @@ Ngày kiểm tra 22/12/2026. Tài liệu dùng để soát trước khi nộp, k
 |---|---|---|
 | I, chủ đề 2 | Python và Web API. Frontend tùy chọn. Không yêu cầu dùng Django hay SQL Server cụ thể | [Khởi động](../app/main.py) |
 | III.1, CSDL | 9 bảng, trong giới hạn 5–10. Không có trường tiền tệ. Tên thí sinh, giải, vòng và nội dung tra soát mẫu có dấu | [SQL](../app/schema.sql), [nguồn dữ liệu](../data/README.md) |
-| III.2, tối thiểu hai đối tượng | Thí sinh đã đăng ký và khách. Ban tổ chức có quyền quản lý giải, duyệt đăng ký và điểm. Không mô tả BTC là quản trị viên hệ thống có đủ chức năng quản lý tài khoản và cấu hình | [Phân quyền](../app/access.py), [đăng ký](../app/catalog.py) |
-| III.3, API | 25 cặp phương thức và đường dẫn trên 24 mẫu URL, gồm 24 thao tác HTTP thông thường và 1 luồng SSE. Đăng nhập, đăng ký tài khoản, GET, POST, PUT, DELETE. Với đăng ký dự thi, tạo đơn, xem, duyệt và rút đơn minh họa đủ bốn phương thức | [Danh mục](api.md), [đặc tả](openapi.json) |
+| III.2, tối thiểu hai đối tượng | Thí sinh đã đăng ký và khách. Ban tổ chức có quyền quản lý giải, duyệt đăng ký và điểm. Không mô tả BTC là quản trị viên hệ thống có đủ chức năng quản lý tài khoản và cấu hình | [Phân quyền](../app/access.py), [đăng ký](../app/controllers/giai_dau.py) |
+| III.3, API | 26 cặp phương thức và đường dẫn trên 25 mẫu URL, gồm 25 thao tác HTTP thông thường và 1 luồng SSE. Đăng nhập, đăng ký tài khoản, GET, POST, PUT, DELETE. Với đăng ký dự thi, tạo đơn, xem, duyệt và rút đơn minh họa đủ bốn phương thức | [Danh mục](api.md), [đặc tả](openapi.json) |
 | III.3, Postman | Đã chạy Collection bằng Newman, gồm script và biến. Chưa thao tác trong ứng dụng Postman. Nên có ảnh kết quả Collection Runner khi làm phụ lục hình | [Collection](CubeRank.postman_collection.json), [kết quả](ket-qua-newman.txt) |
-| III.4, phương pháp | Có lớp trừu tượng, đa hình, dữ liệu bất biến, sơ đồ lớp và MVC điều chỉnh cho API. Một số route CRUD gọi SQL trực tiếp. Không tuyên bố tách hoàn toàn các tầng | [Thiết kế](thiet-ke.md), [tính điểm](../app/scoring.py) |
-| A4, chất lượng sản phẩm | Có module, package, kiểm thử, lịch sử Git cục bộ của Codex. Cần đối chiếu danh sách chức năng được duyệt và lịch sử đóng góp thật của nhóm | [Kiểm thử](kiem-thu.md) |
+| III.4, phương pháp | Có lớp trừu tượng, đa hình, dữ liệu bất biến, sơ đồ lớp và MVC điều chỉnh cho API. Đã tách truy vấn SQL khỏi controller và service | [Thiết kế](thiet-ke.md), [tính điểm](../app/models/the_thuc.py) |
+| A4, chất lượng sản phẩm | Có module, package, kiểm thử và lịch sử Git. Cần đối chiếu danh sách chức năng được duyệt và lịch sử đóng góp thật của nhóm | [Kiểm thử](kiem-thu.md) |
 
 **Quy ước tên.** Mục III.1 nói về dữ liệu dùng tiếng Việt có dấu. Các tài liệu đã xem không ghi yêu cầu tiếng Việt cho định danh mã nguồn. Lớp và phương thức tính điểm dùng tiếng Việt không dấu như bài trên lớp. Các trường trao đổi JSON, tên bảng, URL và mã máy như live, DNF, DNS, 333 được giữ ổn định. Tên hiển thị “Thí sinh VN001” thay thế danh tính, không gán họ tên giả cho kết quả người thật. Không ép tên riêng người dùng phải chứa ký tự có dấu.
 
@@ -44,6 +44,6 @@ Ngày kiểm tra 22/12/2026. Tài liệu dùng để soát trước khi nộp, k
 
 - **Tại sao có 79/80 lượt?** Đó là bản sao của một vòng chung kết, chừa lượt cuối để demo. Tập kết quả gốc có 8.366 lượt. Thứ tự nhập là mô phỏng.
 - **Tại sao không đọc hạng từ CSV?** Khi nạp dữ liệu, thuật toán tự xếp theo lượt thi. Hạng và điểm gốc chỉ là đáp án kiểm tra. Phép kiểm tra này dùng bản trích cố định, không xác nhận mọi quy tắc WCA hay mọi ô trên website.
-- **Đa hình nằm ở đâu?** TheThuc.cham_phieu gọi tinh_thanh_tich của lớp cụ thể. TrungBinhLoaiBien5 bỏ hai biên, TrungBinh3 cần ba lượt hợp lệ, TotNhat3 lấy lượt hợp lệ tốt nhất.
+- **Đa hình nằm ở đâu?** BoXepHang gọi TheThuc.cham_phieu, sau đó gọi tinh_thanh_tich của lớp cụ thể. TrungBinhLoaiBien5 bỏ hai biên, TrungBinh3 cần ba lượt hợp lệ, TotNhat3 lấy lượt hợp lệ tốt nhất.
 - **Cập nhật trực tiếp có nghĩa gì?** Khi ghi thành công, SSE phát thông báo phiên bản và trang tải lại bảng. Thiếu lượt vẫn hiện tiến độ, chỉ có thứ hạng khi đủ điều kiện. Hệ thống chưa kết nối đồng hồ thi hoặc đồng bộ với WCA.
 - **Dữ liệu ẩn được bảo vệ thế nào?** Trước khi chốt vòng ở chế độ after, khách không xem được bảng hạng, phép so sánh, mốc vượt hoặc kênh SSE. Thí sinh đăng nhập có thể xem phiếu của chính mình và gửi yêu cầu kiểm tra.

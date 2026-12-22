@@ -33,5 +33,6 @@ Các cột rank, best_cs, average_cs chỉ làm đáp án đối chiếu. Lớp 
 
 - [WCA Regulations, Điều 9](https://www.worldcubeassociation.org/regulations/#9f8) cho thể thức và tiêu chí phụ. [Điều 2g3a](https://www.worldcubeassociation.org/regulations/#2g3a) về khả năng hạn chế xem. Chỉ mô hình hóa một tập luật.
 - [WCA Live](https://github.com/thewca/wca-live) tham khảo chức năng nhập lượt, tính hạng và công bố. [WCIF](https://github.com/thewca/wcif) tham khảo cấu trúc giải, vòng và kết quả. Không sao chép hoặc chạy mã nguồn của các repo này. CSV trong dự án là định dạng nội bộ.
-- Phần triển khai ở đây dùng FastAPI, Pydantic, Uvicorn, sqlite3, pytest, TestClient. Thuật toán Ao5, Mo3, Bo3, xếp hạng đồng hạng, tìm kiếm nhị phân và dựng lại phiên bản được viết trong dự án với hỗ trợ của Codex.
+- Phần triển khai ở đây dùng FastAPI, Pydantic, Uvicorn, sqlite3, pytest, TestClient. Thuật toán Ao5, Mo3, Bo3, xếp hạng đồng hạng, tìm kiếm nhị phân và dựng lại phiên bản được triển khai trong các gói models và engine.
+- Tham khảo cách [CampusFind](https://github.com/lpgiahuy/campus-find) tổ chức README, quy trình Git và kiểm thử. Không sử dụng mã nguồn hay dữ liệu của dự án đó.
 - Khi nộp cần ghi đúng ngày truy cập, phạm vi tham khảo, phần tự phát triển, tài liệu tham khảo theo style TLTK. Không dùng logo WCA hay tuyên bố WCA chứng nhận hệ thống.
