@@ -1,6 +1,6 @@
 # Rà soát CubeRank Live theo tài liệu IE221
 
-Ngày kiểm tra 22/12/2026. Tài liệu dùng để soát trước khi nộp, không thay thế báo cáo theo mẫu. Chưa có nội dung đề tài được giảng viên duyệt hoặc thông báo nộp riêng của lớp trong các tài liệu đã xem.
+Ngày kiểm tra 23/12/2026. Tài liệu dùng để soát trước khi nộp, không thay thế báo cáo theo mẫu. Chưa có nội dung đề tài được giảng viên duyệt hoặc thông báo nộp riêng của lớp trong các tài liệu đã xem.
 
 ## Căn cứ trong thư mục môn
 
@@ -18,7 +18,7 @@ Ngày kiểm tra 22/12/2026. Tài liệu dùng để soát trước khi nộp, k
 | III.1, CSDL | 9 bảng, trong giới hạn 5–10. Không có trường tiền tệ. Tên thí sinh, giải, vòng và nội dung tra soát mẫu có dấu | [SQL](../app/schema.sql), [nguồn dữ liệu](../data/README.md) |
 | III.2, tối thiểu hai đối tượng | Thí sinh đã đăng ký và khách. Ban tổ chức có quyền quản lý giải, duyệt đăng ký và điểm. Không mô tả BTC là quản trị viên hệ thống có đủ chức năng quản lý tài khoản và cấu hình | [Phân quyền](../app/access.py), [đăng ký](../app/controllers/giai_dau.py) |
 | III.3, API | 26 cặp phương thức và đường dẫn trên 25 mẫu URL, gồm 25 thao tác HTTP thông thường và 1 luồng SSE. Đăng nhập, đăng ký tài khoản, GET, POST, PUT, DELETE. Với đăng ký dự thi, tạo đơn, xem, duyệt và rút đơn minh họa đủ bốn phương thức | [Danh mục](api.md), [đặc tả](openapi.json) |
-| III.3, Postman | Đã chạy Collection bằng Newman, gồm script và biến. Chưa thao tác trong ứng dụng Postman. Nên có ảnh kết quả Collection Runner khi làm phụ lục hình | [Collection](CubeRank.postman_collection.json), [kết quả](ket-qua-newman.txt) |
+| III.3, Postman | Đã chạy Collection bằng Newman và Postman CLI, gồm script và biến. Phụ lục dùng ảnh báo cáo HTML do Postman CLI xuất | [Collection](CubeRank.postman_collection.json), [kết quả](ket-qua-newman.txt) |
 | III.4, phương pháp | Có lớp trừu tượng, đa hình, dữ liệu bất biến, sơ đồ lớp và MVC điều chỉnh cho API. Đã tách truy vấn SQL khỏi controller và service | [Thiết kế](thiet-ke.md), [tính điểm](../app/models/the_thuc.py) |
 | A4, chất lượng sản phẩm | Có module, package, kiểm thử và lịch sử Git. Cần đối chiếu danh sách chức năng được duyệt và lịch sử đóng góp thật của nhóm | [Kiểm thử](kiem-thu.md) |
 

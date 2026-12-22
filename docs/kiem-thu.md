@@ -1,6 +1,6 @@
 # Kiểm thử CubeRank Live
 
-Đã chạy ngày 22/12/2026 trên Windows, Python 3.13 và Google Chrome. Các kiểm thử tự tạo SQLite tạm, không dùng mật khẩu quản trị hay thay đổi giải đang chạy ở cổng 8221.
+Đã chạy ngày 22 và 23/12/2026 trên Windows, Python 3.13 và Google Chrome. Các kiểm thử tự tạo SQLite tạm, không dùng mật khẩu quản trị hay thay đổi giải đang chạy ở cổng 8221.
 
 ## Kết quả
 
@@ -9,13 +9,13 @@
 | [Lớp tính điểm](../tests/test_scoring.py) | 20 trường hợp tính Ao5, Mo3, Bo3, DNF, DNS, làm tròn, phạt, hạng bằng nhau, thiếu và thừa lượt, mốc vượt | 20/20 |
 | [API và SQLite](../tests/test_api.py) | Kho dữ liệu, phiên đăng nhập, vòng đời giải, phát lại, ghi đồng thời, rollback, mở lại ứng dụng, dừng sớm, chuyển nhãn và lỗi tiếng Việt | 12/12 |
 | [Thuật toán và vòng thi](../tests/test_engine.py) | Chọn lượt trùng, phạt, đồng hạng, duyệt tuần tự 59.999 giá trị cho từng tình huống trong 6 bộ dữ liệu, từ chối mở vòng sai | 18/18 |
-| [Cài đặt](../tests/test_setup.py) | Đăng nhập hai vai trò, kiểm tra ranh giới SQL và đồng bộ đặc tả API | 3/3 |
+| [Cài đặt](../tests/test_setup.py) | Đăng nhập hai vai trò, kiểm tra bản minh họa tách riêng, ranh giới SQL và đặc tả API | 4/4 |
 | [Dữ liệu Postman](../tests/test_collection.py) | Phát tuần tự 34 HTTP request từ JSON vào TestClient, thay biến và kiểm tra mã phản hồi | 1/1 |
 | [Newman 6.2.1](ket-qua-newman.txt) | Chạy 34 request HTTP trên máy chủ tạm, gồm cả JavaScript trước và sau request | 43/43 phép kiểm tra |
 | [Hai cửa sổ Chrome](../tests/browser_check.py) | Đăng nhập, ghi và sửa điểm, khán giả tự cập nhật, giải thích điểm, ngắt và kết nối lại, tua lại, đổi vòng, kiểm tra chiều rộng màn hình 390 px | Đạt |
-| Chất lượng mã Python | Ruff kiểm tra 34 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
+| Chất lượng mã Python | Ruff kiểm tra 35 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
 
-Tổng cộng 54 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome và Newman chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau khi kết nối lại](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
+Tổng cộng 55 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome và Newman chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau khi kết nối lại](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
 
 ## Tái lập từ thư mục CubeRank
 
@@ -37,7 +37,7 @@ Kiểm thử trình duyệt cần Chrome và một thư viện tùy chọn đã 
 
 Chạy `python -m tools.check_postman` từ môi trường dự án với Newman trong PATH hoặc bản cài tạm trên máy phát triển. Máy chủ dùng cổng ngẫu nhiên trên 127.0.0.1 và CSDL riêng. Bản ghi kết quả không chứa mật khẩu hoặc token.
 
-Muốn chạy bằng Postman, nhập [Collection](CubeRank.postman_collection.json), đặt adminPassword cục bộ, mở máy chủ và Run collection theo thứ tự mặc định. Khác với pytest, thao tác này chạy cả JavaScript trong Postman và tạo dữ liệu thật trong CSDL của máy chủ. Chưa chạy trực tiếp bằng ứng dụng Postman.
+Muốn chạy bằng Postman, nhập [Collection](CubeRank.postman_collection.json), đặt adminPassword cục bộ, mở máy chủ và Run collection theo thứ tự mặc định. Khác với pytest, thao tác này chạy cả JavaScript trong Postman và tạo dữ liệu thật trong CSDL của máy chủ. Đã chạy lại bằng Postman CLI trên bản dữ liệu tạm. Cả 43 phép kiểm tra trên 34 yêu cầu đều đạt. Với bản minh họa, đặt `baseUrl` thành `http://127.0.0.1:8222/api` và dùng mật khẩu ban tổ chức in trên cửa sổ chạy thử.
 
 ## Các tình huống dùng để bảo vệ
 

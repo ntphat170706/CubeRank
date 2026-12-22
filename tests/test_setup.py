@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.db import ROOT
 from app.main import create_app
+from Nhom22_Demo import tao_ban_cham
 from tools.tao_tai_khoan_mau import tao_tai_khoan_mau
 
 
@@ -20,6 +21,20 @@ def test_tai_khoan_mau(tmp_path):
             user, pwd = f.read_text("utf8").splitlines()
             response = c.post("/api/auth/login", json={"username": user, "password": pwd})
             assert response.json()["role"] == role
+
+
+def test_ban_cham_tach_biet(tmp_path):
+    with TestClient(tao_ban_cham(tmp_path)) as c:
+        for user, password, role in [
+            ("admin", "Rubik22-BTC", "organizer"),
+            ("thisinh22", "Rubik22-TS", "competitor"),
+        ]:
+            data = c.post("/api/auth/login", json={"username": user, "password": password}).json()
+            assert data["role"] == role
+        board = c.get("/api/rounds/28/rankings").json()
+        assert board["version"] == 79
+        assert sum(len(row["times"]) for row in board["rows"]) == 79
+        assert c.app.state.path == tmp_path / "nhom22.db"
 
 
 def test_ranh_gioi_sql():

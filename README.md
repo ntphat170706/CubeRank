@@ -24,7 +24,9 @@ Lần chạy đầu tạo tài khoản ban tổ chức trong `runtime/cuberank.a
 
 ## Thử lượt thi cuối
 
-1. Đăng nhập ban tổ chức và chọn **Tạo bản demo**. Mở đường dẫn của vòng mới ở cửa sổ còn lại.
+Chạy `.\run.ps1 -Demo` để mở [bản minh họa](http://127.0.0.1:8222/) với hai tài khoản mẫu in trong PowerShell. Dữ liệu ở cổng 8222 được tạo lại mỗi lần chạy và tách riêng với giải ở cổng 8221.
+
+1. Mở bảng hạng ở hai cửa sổ. Đăng nhập ban tổ chức ở cửa sổ thứ nhất và giữ cửa sổ thứ hai cho khán giả.
 2. Nhập lượt thứ năm của K là **6,81 giây**. K và F cùng đạt trung bình 6,01 giây. Nhấn vào tên K để xem vì sao K đứng trên F.
 3. Sửa lượt vừa nhập thành **6,85 giây** và ghi lý do. Quan sát bảng bên khán giả rồi xem lại phiên bản 80 để đối chiếu.
 
