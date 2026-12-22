@@ -8,6 +8,24 @@ from .scoring import EVENTS, FORMATS
 
 ARCHIVE = ROOT / "data" / "vietnam_2025.csv"
 LABELS = {"1": "Vòng 1", "2": "Vòng 2", "s": "Bán kết", "f": "Chung kết"}
+TEN_GIAI_GOC = "Giải vô địch Rubik Việt Nam 2025"
+TEN_GIAI_MAU = "Giải Rubik CubeRank mở rộng · Tranh hạng 2"
+
+
+def cap_nhat_ten_mau(db):
+    """Chỉ chuyển nhãn mặc định của dữ liệu mẫu cũ, giữ nguyên người dùng và điểm."""
+    db.execute(
+        """UPDATE accounts SET name='Thí sinh ' || name
+        WHERE password_hash IS NULL AND username='@wca_' || name
+        AND name GLOB 'VN[0-9][0-9][0-9]'"""
+    )
+    db.executemany(
+        "UPDATE competitions SET name=? WHERE source=? AND name=?",
+        [
+            (TEN_GIAI_GOC, "archive", "Vietnam Championship 2025"),
+            (TEN_GIAI_MAU, "demo", "CubeRank Open · Tranh hạng 2"),
+        ],
+    )
 
 
 def records():
@@ -44,7 +62,7 @@ def save_times(db, rnd, stream):
 
 def import_archive(db):
     cid = db.execute(
-        "INSERT INTO competitions(name,source) VALUES('Vietnam Championship 2025','archive')"
+        "INSERT INTO competitions(name,source) VALUES(?,'archive')", (TEN_GIAI_GOC,)
     ).lastrowid
     for code, group in groupby(records(), lambda pair: pair[0]["event"]):
         event = db.execute(
@@ -55,23 +73,25 @@ def import_archive(db):
             rnd = make_round(db, event, LABELS[label], "final")
             stream, expected = [], {}
             for row, xs in entries:
-                user = person(db, "@wca_" + row["person"], row["person"])
-                card = make_card(db, event, rnd, user, len(xs) < fmt.size)
+                user = person(db, "@wca_" + row["person"], "Thí sinh " + row["person"])
+                card = make_card(db, event, rnd, user, len(xs) < fmt.so_luot)
                 # Với Best of 3, cột average phụ không dùng để xếp hạng.
                 best = int(row["best_cs"])
                 score = best if EVENTS[code][1] == "bo3" else int(row["average_cs"] or 0)
                 expected[card] = (int(row["rank"]), best if best > 0 else None, score or None)
                 stream.extend((card, i, t) for i, t in enumerate(xs, 1))
             save_times(db, rnd, stream)
-            actual = fmt.rank(read_cards(db, rnd, len(stream)))
-            if {r.card.id: (r.rank, r.best, r.score) for r in actual} != expected:
+            actual = fmt.xep_hang(read_cards(db, rnd, len(stream)))
+            if {
+                r.phieu.ma_phieu: (r.thu_hang, r.nhanh_nhat, r.thanh_tich) for r in actual
+            } != expected:
                 raise ValueError(f"Sai dữ liệu đối chiếu {code}/{label}")
 
 
 def create_demo(db):
     """Tạo bản sao mới. Dừng trước lượt cuối của K, không sửa vòng lưu trữ."""
     cid = db.execute(
-        "INSERT INTO competitions(name,source) VALUES('CubeRank Open · Tranh hạng 2','demo')"
+        "INSERT INTO competitions(name,source) VALUES(?,'demo')", (TEN_GIAI_MAU,)
     ).lastrowid
     event = db.execute("INSERT INTO events(competition_id,code) VALUES(?,'333')", (cid,)).lastrowid
     rnd = make_round(db, event, "Chung kết", "live")

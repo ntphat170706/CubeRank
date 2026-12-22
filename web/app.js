@@ -20,7 +20,7 @@ async function api(path,method="GET",body){
   if(profile) headers.Authorization="Bearer "+profile.access_token;
   const res=await fetch("/api"+path,{method,headers,body:JSON.stringify(body),cache:"no-store"});
   const value=await res.json();
-  if(!res.ok)throw new Error(typeof value.detail==="string"?value.detail:"Dữ liệu không hợp lệ. Kiểm tra lại các trường.");
+  if(!res.ok)throw new Error(typeof value.detail==="string"?value.detail:value.detail?.[0]?.msg||"Dữ liệu không hợp lệ. Kiểm tra lại các trường.");
   return value;
 }
 function warn(e){

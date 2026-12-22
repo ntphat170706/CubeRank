@@ -10,132 +10,138 @@ MAX_CS = 59999
 
 
 @dataclass(frozen=True)
-class Attempt:
-    raw_cs: int
-    penalty_cs: int = 0
+class LuotThi:
+    thoi_gian_goc: int
+    muc_phat: int = 0
 
     def __post_init__(self):
-        if self.raw_cs <= 0 and self.raw_cs not in (DNF, DNS):
+        if self.thoi_gian_goc <= 0 and self.thoi_gian_goc not in (DNF, DNS):
             raise ValueError("Thời gian không hợp lệ")
-        if self.penalty_cs not in (0, 200) or (self.raw_cs < 0 and self.penalty_cs):
+        if self.muc_phat not in (0, 200) or (self.thoi_gian_goc < 0 and self.muc_phat):
             raise ValueError("Không thể cộng phạt cho lượt DNF/DNS")
 
     @property
-    def value(self) -> int:
-        return self.raw_cs + self.penalty_cs
+    def thoi_gian_sau_phat(self) -> int:
+        return self.thoi_gian_goc + self.muc_phat
 
 
 @dataclass(frozen=True)
-class Card:
-    id: int
-    name: str
-    attempts: tuple[Attempt, ...]
+class PhieuThi:
+    ma_phieu: int
+    ten_thi_sinh: str
+    cac_luot: tuple[LuotThi, ...]
     # Vòng loại có thể dừng sớm theo kết quả gốc của WCA.
-    cutoff: bool = False
+    dung_som: bool = False
 
 
 @dataclass(frozen=True)
-class Result:
-    card: Card
-    best: int | None
-    score: int | None
-    status: str
-    rank: int | None = None
+class KetQua:
+    phieu: PhieuThi
+    nhanh_nhat: int | None
+    thanh_tich: int | None
+    trang_thai: str
+    thu_hang: int | None = None
 
 
-def average_three(times: list[int]) -> int:
+def trung_binh_ba_luot(thoi_gian: list[int]) -> int:
     """Tổng 3 số nguyên chia 3 chỉ dư 0, 1 hoặc 2. Làm tròn gần nhất."""
-    return (sum(times) + 1) // 3
+    return (sum(thoi_gian) + 1) // 3
 
 
-class Format(ABC):
-    size: int
+class TheThuc(ABC):
+    so_luot: int
 
     @abstractmethod
-    def calculate(self, valid: list[int]) -> int:
+    def tinh_thanh_tich(self, hop_le: list[int]) -> int:
         """Nhận các lượt hợp lệ đã sắp xếp của phiếu đủ lượt."""
 
-    def evaluate(self, card: Card) -> Result:
-        if len(card.attempts) > self.size:
+    def cham_phieu(self, phieu: PhieuThi) -> KetQua:
+        if len(phieu.cac_luot) > self.so_luot:
             raise ValueError("Quá số lượt")
-        valid = sorted(a.value for a in card.attempts if a.value > 0)
-        best = valid[0] if valid else None
-        if card.cutoff:
-            return Result(card, best, None, "cutoff")
-        if len(card.attempts) < self.size:
-            return Result(card, best, None, "pending")
-        if all(a.raw_cs == DNS for a in card.attempts):
-            return Result(card, None, None, "absent")
-        score = self.calculate(valid)
-        return Result(card, best, score, "dnf" if score == DNF else "complete")
+        hop_le = sorted(a.thoi_gian_sau_phat for a in phieu.cac_luot if a.thoi_gian_sau_phat > 0)
+        nhanh_nhat = hop_le[0] if hop_le else None
+        if phieu.dung_som:
+            return KetQua(phieu, nhanh_nhat, None, "cutoff")
+        if len(phieu.cac_luot) < self.so_luot:
+            return KetQua(phieu, nhanh_nhat, None, "pending")
+        if all(a.thoi_gian_goc == DNS for a in phieu.cac_luot):
+            return KetQua(phieu, None, None, "absent")
+        thanh_tich = self.tinh_thanh_tich(hop_le)
+        return KetQua(phieu, nhanh_nhat, thanh_tich, "dnf" if thanh_tich == DNF else "complete")
 
-    def key(self, result: Result) -> tuple[float, float]:
+    def khoa_xep_hang(self, ket_qua: KetQua) -> tuple[float, float]:
         # DNF hoặc không qua cutoff đứng sau kết quả hợp lệ, xét tiếp best.
-        return (result.score if result.status == "complete" else inf, result.best or inf)
+        return (
+            ket_qua.thanh_tich if ket_qua.trang_thai == "complete" else inf,
+            ket_qua.nhanh_nhat or inf,
+        )
 
-    def rank(self, cards: list[Card]) -> list[Result]:
-        rows = [self.evaluate(c) for c in cards]
-        waiting = [r for r in rows if r.status in ("pending", "absent")]
-        ranked = sorted((r for r in rows if r.status not in ("pending", "absent")), key=self.key)
-        previous = None
-        position = 0
-        for i, r in enumerate(ranked, 1):
-            if self.key(r) != previous:
-                position = i
-            ranked[i - 1] = replace(r, rank=position)
-            previous = self.key(r)
-        return ranked + waiting
+    def xep_hang(self, ds_phieu: list[PhieuThi]) -> list[KetQua]:
+        ket_qua = [self.cham_phieu(c) for c in ds_phieu]
+        cho_xep_hang = [r for r in ket_qua if r.trang_thai in ("pending", "absent")]
+        da_xep_hang = sorted(
+            (r for r in ket_qua if r.trang_thai not in ("pending", "absent")),
+            key=self.khoa_xep_hang,
+        )
+        khoa_truoc = None
+        thu_hang = 0
+        for i, r in enumerate(da_xep_hang, 1):
+            if self.khoa_xep_hang(r) != khoa_truoc:
+                thu_hang = i
+            da_xep_hang[i - 1] = replace(r, thu_hang=thu_hang)
+            khoa_truoc = self.khoa_xep_hang(r)
+        return da_xep_hang + cho_xep_hang
 
 
-class AverageOf5(Format):
-    size = 5
+class TrungBinhLoaiBien5(TheThuc):
+    so_luot = 5
 
-    def calculate(self, valid):
+    def tinh_thanh_tich(self, hop_le):
         # Một DNF/DNS đã chiếm chỗ lượt tệ nhất.
-        return average_three(valid[1:4]) if len(valid) >= 4 else DNF
+        return trung_binh_ba_luot(hop_le[1:4]) if len(hop_le) >= 4 else DNF
 
-    def chase(self, card: Card, rival: Result) -> dict:
+    def tim_moc_vuot(self, phieu: PhieuThi, doi_thu: KetQua) -> dict:
         """Tìm lượt cuối chậm nhất vẫn vượt đối thủ, kể cả khi hoà Ao5."""
-        if len(card.attempts) != 4 or card.cutoff or rival.status != "complete":
+        if len(phieu.cac_luot) != 4 or phieu.dung_som or doi_thu.trang_thai != "complete":
             raise ValueError("Cần 4/5 lượt và đối thủ có Ao5 hợp lệ")
 
-        def finish(cs):
-            return self.evaluate(replace(card, attempts=card.attempts + (Attempt(cs),)))
+        def thu_luot_cuoi(cs):
+            return self.cham_phieu(replace(phieu, cac_luot=phieu.cac_luot + (LuotThi(cs),)))
 
         # Điểm không thể tốt lên khi tăng thời gian lượt cuối.
-        low, high, limit = 1, MAX_CS, None
-        while low <= high:
-            mid = (low + high) // 2
-            if self.key(finish(mid)) < self.key(rival):
-                limit = mid
-                low = mid + 1
+        trai, phai, moc = 1, MAX_CS, None
+        while trai <= phai:
+            giua = (trai + phai) // 2
+            if self.khoa_xep_hang(thu_luot_cuoi(giua)) < self.khoa_xep_hang(doi_thu):
+                moc = giua
+                trai = giua + 1
             else:
-                high = mid - 1
+                phai = giua - 1
         return {
-            "limit_cs": limit,
-            "best_possible_cs": finish(1).score,
-            "worst_possible_cs": finish(DNF).score,
-            "wins_even_dnf": self.key(finish(DNF)) < self.key(rival),
-            "rival_score_cs": rival.score,
-            "rival_best_cs": rival.best,
+            "limit_cs": moc,
+            "best_possible_cs": thu_luot_cuoi(1).thanh_tich,
+            "worst_possible_cs": thu_luot_cuoi(DNF).thanh_tich,
+            "wins_even_dnf": self.khoa_xep_hang(thu_luot_cuoi(DNF)) < self.khoa_xep_hang(doi_thu),
+            "rival_score_cs": doi_thu.thanh_tich,
+            "rival_best_cs": doi_thu.nhanh_nhat,
         }
 
 
-class MeanOf3(Format):
-    size = 3
+class TrungBinh3(TheThuc):
+    so_luot = 3
 
-    def calculate(self, valid):
-        return average_three(valid) if len(valid) == 3 else DNF
-
-
-class BestOf3(Format):
-    size = 3
-
-    def calculate(self, valid):
-        return valid[0] if valid else DNF
+    def tinh_thanh_tich(self, hop_le):
+        return trung_binh_ba_luot(hop_le) if len(hop_le) == 3 else DNF
 
 
-FORMATS = {"ao5": AverageOf5(), "mo3": MeanOf3(), "bo3": BestOf3()}
+class TotNhat3(TheThuc):
+    so_luot = 3
+
+    def tinh_thanh_tich(self, hop_le):
+        return hop_le[0] if hop_le else DNF
+
+
+FORMATS = {"ao5": TrungBinhLoaiBien5(), "mo3": TrungBinh3(), "bo3": TotNhat3()}
 EVENTS = {
     "333": ("3×3", "ao5"),
     "222": ("2×2", "ao5"),

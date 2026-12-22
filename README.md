@@ -2,7 +2,9 @@
 
 **Xây dựng hệ thống RESTful API quản lý thi đấu Rubik và cập nhật bảng xếp hạng trực tiếp theo thể thức WCA**
 
-Đồ án chủ đề 2, chạy trên máy cá nhân. FastAPI phục vụ nghiệp vụ, SQLite lưu dữ liệu và trang HTML theo dõi bảng xếp hạng trực tiếp. Mã nguồn tiếng Anh, giao diện và dữ liệu demo tiếng Việt. Tài liệu này hướng dẫn phát triển và thực hành, không tính là báo cáo theo template nộp môn.
+Đồ án chủ đề 2, chạy trên máy cá nhân. FastAPI phục vụ nghiệp vụ, SQLite lưu dữ liệu và trang HTML theo dõi bảng xếp hạng trực tiếp. Lớp Python và phương thức tính điểm dùng tiếng Việt không dấu theo bài tập trên lớp. Tên hiển thị và dữ liệu mẫu dùng tiếng Việt có dấu. URL, khóa JSON, tên cột SQL và mã kỹ thuật được giữ ổn định. Tài liệu này hướng dẫn phát triển và thực hành, không tính là báo cáo theo template nộp môn.
+
+[Đối chiếu yêu cầu môn học, minh chứng và điểm cần xác nhận](docs/doi-chieu-ie221.md)
 
 ## Chạy trên Windows
 
@@ -27,11 +29,11 @@ Script tạo môi trường riêng và cài các gói đã cố định phiên b
 3. Bấm **Nhập điểm**, chọn K, nhập **6,81** giây rồi lưu. Khán giả tự thấy K lên hạng 2 nhờ lượt tốt nhất là 4,90 so với 5,71. Dùng **Nhập điểm** lần nữa, chọn K và **Sửa lượt 5**, nhập **6,85** cùng lý do. K trở về hạng 3.
 4. Tua về v79, v80, v81. Phiên bản tăng mỗi lần sửa, số lượt vẫn là 80. Nhấn **Mới nhất** để quay lại theo dõi trực tiếp. **Chốt vòng** khóa ghi vĩnh viễn trên bản này.
 5. Chọn VN 2025 để xem các vòng gốc. Thứ tự nhập điểm được mô phỏng. Kết quả tính từ thời gian công bố của WCA.
-6. Chạy Collection tuần tự để thử giải mới, đăng ký và duyệt, rút đơn, nhập 3 lượt 6×6, gửi yêu cầu, phản hồi và khóa vòng. Điền biến adminPassword ở Postman cục bộ, không lưu bí mật vào file trong Git. Mỗi lần chạy tạo dữ liệu mới. Các nghiệp vụ quản lý giải và đăng ký dùng API, màn hình chính tập trung vào bảng hạng và nhập/sửa điểm.
+6. Chạy Collection tuần tự để thử giải mới, đăng ký và duyệt, rút đơn, xem phiếu cá nhân khi chưa công bố bảng hạng, nhập 3 lượt 6×6, gửi yêu cầu, phản hồi và khóa vòng. Điền biến adminPassword ở Postman cục bộ, không lưu bí mật vào file trong Git. Mỗi lần chạy tạo dữ liệu mới. Các nghiệp vụ quản lý giải và đăng ký dùng API, màn hình chính tập trung vào bảng hạng và nhập/sửa điểm.
 
 ## Đọc code theo bài tập trên lớp
 
-1. Đọc [scoring.py](app/scoring.py) cùng [test_scoring.py](tests/test_scoring.py). So sánh cách Format.rank gọi evaluate và calculate với vòng lặp gọi tinh_tien_dien của từng hộ trong BTTH4.
+1. Đọc [scoring.py](app/scoring.py) cùng [test_scoring.py](tests/test_scoring.py). So sánh cách TheThuc.xep_hang gọi cham_phieu và tinh_thanh_tich với vòng lặp gọi tinh_tien_dien của từng hộ trong BTTH4.
 2. Đọc [schema.sql](app/schema.sql), [db.py](app/db.py) và [seed.py](app/seed.py) để hiểu khóa ngoại, giao dịch và cách tái tạo bảng từ dữ liệu CSV.
 3. Đọc [service.py](app/service.py), [live.py](app/live.py) và [catalog.py](app/catalog.py). Theo dõi một lượt nhập từ request đến SQL và từ thông báo SSE trở lại màn hình. [schemas.py](app/schemas.py) kiểm tra dữ liệu, [access.py](app/access.py) phân quyền.
 4. Kiểm tra [web/app.js](web/app.js). Mọi giá trị hạng và ngưỡng vượt đối thủ đều được lấy từ Python.

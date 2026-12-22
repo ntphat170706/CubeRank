@@ -7,7 +7,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from .scoring import Attempt, Card
+from .scoring import LuotThi, PhieuThi
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "runtime" / "cuberank.db"
@@ -45,7 +45,7 @@ def token_hash(token):
 
 
 def initialize(path=DEFAULT, *, admin_password=None, seed=True):
-    from .seed import create_demo, import_archive
+    from .seed import cap_nhat_ten_mau, create_demo, import_archive
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -55,6 +55,7 @@ def initialize(path=DEFAULT, *, admin_password=None, seed=True):
         )
     with database(path, write=True) as db:
         if db.execute("SELECT 1 FROM accounts WHERE role='organizer'").fetchone():
+            cap_nhat_ten_mau(db)
             return
         password = admin_password or secrets.token_urlsafe(12)
         db.execute(
@@ -89,9 +90,9 @@ def read_cards(db, round_id, version):
           WHERE round_id=? AND version<=? ORDER BY version""",
         (round_id, version),
     ):
-        attempts[r["card_id"]][r["attempt_no"]] = Attempt(r["raw_cs"], r["penalty_cs"])
+        attempts[r["card_id"]][r["attempt_no"]] = LuotThi(r["raw_cs"], r["penalty_cs"])
     return [
-        Card(c["id"], c["name"], tuple(attempts[c["id"]].values()), bool(c["cutoff"]))
+        PhieuThi(c["id"], c["name"], tuple(attempts[c["id"]].values()), bool(c["cutoff"]))
         for c in cards
     ]
 

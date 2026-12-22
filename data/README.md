@@ -1,6 +1,6 @@
 # Hồ sơ dữ liệu Vietnam Championship 2025
 
-Trích các trường số công khai từ [kết quả theo thí sinh](https://www.worldcubeassociation.org/competitions/VietnamChampionship2025/results/by_person), [thông tin giải](https://www.worldcubeassociation.org/competitions/VietnamChampionship2025), truy cập 22/12/2026. Tên và WCA ID được thay bằng mã thứ tự VNxxx. Đây là dữ liệu đã thay mã, vẫn có thể đối chiếu với kết quả công khai. Không có email, mật khẩu hay thông tin liên hệ của thí sinh trong tập dữ liệu.
+Trích các trường số công khai từ [kết quả theo thí sinh](https://www.worldcubeassociation.org/competitions/VietnamChampionship2025/results/by_person), [thông tin giải](https://www.worldcubeassociation.org/competitions/VietnamChampionship2025), truy cập 22/12/2026. Tên và WCA ID được thay bằng mã thứ tự VNxxx. Phần mềm lưu tên hiển thị dạng “Thí sinh VN001” và tên giải “Giải vô địch Rubik Việt Nam 2025”. Đây là dữ liệu đã thay mã, vẫn có thể đối chiếu với kết quả công khai. Không có email, mật khẩu hay thông tin liên hệ của thí sinh trong tập dữ liệu.
 
 ## Định dạng tệp
 

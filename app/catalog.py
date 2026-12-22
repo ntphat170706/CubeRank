@@ -14,8 +14,10 @@ from .seed import create_demo
 router = APIRouter(prefix="/api")
 
 
-@router.post("/auth/register", status_code=201, tags=["Tài khoản"])
-def register(body: s.Registration, db: DB):
+@router.post(
+    "/auth/register", status_code=201, tags=["Tài khoản"], summary="Đăng ký tài khoản thí sinh"
+)
+def register(body: s.DangKyTaiKhoan, db: DB):
     uid = db.execute(
         """INSERT INTO accounts(username,name,password_hash,role)
         VALUES(?,?,?,'competitor')""",
@@ -24,8 +26,8 @@ def register(body: s.Registration, db: DB):
     return {"id": uid, "name": body.name, "role": "competitor"}
 
 
-@router.post("/auth/login", tags=["Tài khoản"])
-def login(body: s.Login, db: DB):
+@router.post("/auth/login", tags=["Tài khoản"], summary="Đăng nhập")
+def login(body: s.DangNhap, db: DB):
     user = db.execute("SELECT * FROM accounts WHERE username=?", (body.username,)).fetchone()
     if not user or not verify(body.password, user["password_hash"]):
         raise HTTPException(401, "Thông tin đăng nhập không đúng")
@@ -42,19 +44,21 @@ def login(body: s.Login, db: DB):
     }
 
 
-@router.post("/auth/logout", tags=["Tài khoản"])
+@router.post("/auth/logout", tags=["Tài khoản"], summary="Đăng xuất")
 def logout(db: DB, user: User):
     db.execute("DELETE FROM sessions WHERE digest=?", (user["digest"],))
     return {"ok": True}
 
 
-@router.post("/demo", tags=["Giải đấu"], status_code=201)
+@router.post(
+    "/demo", tags=["Giải đấu"], status_code=201, summary="Tạo bản sao chung kết để thực hành"
+)
 def copy_final(db: DB, admin: Admin):
     """Tạo bản sao chung kết 3×3 lúc đã nhập 79/80 lượt."""
     return create_demo(db)
 
 
-@router.get("/catalog", tags=["Giải đấu"])
+@router.get("/catalog", tags=["Giải đấu"], summary="Xem danh mục giải và vòng thi")
 def catalog(db: DB):
     return {
         "formats": EVENTS,
@@ -66,8 +70,8 @@ def catalog(db: DB):
     }
 
 
-@router.post("/competitions", tags=["Giải đấu"], status_code=201)
-def new_competition(body: s.Competition, db: DB, admin: Admin):
+@router.post("/competitions", tags=["Giải đấu"], status_code=201, summary="Tạo giải đấu")
+def new_competition(body: s.TaoGiaiDau, db: DB, admin: Admin):
     return {
         "id": db.execute(
             "INSERT INTO competitions(name,source) VALUES(?,'local')", (body.name,)
@@ -75,8 +79,13 @@ def new_competition(body: s.Competition, db: DB, admin: Admin):
     }
 
 
-@router.post("/competitions/{competition_id}/events", tags=["Giải đấu"], status_code=201)
-def add_event(competition_id: int, body: s.Event, db: DB, admin: Admin):
+@router.post(
+    "/competitions/{competition_id}/events",
+    tags=["Giải đấu"],
+    status_code=201,
+    summary="Thêm nội dung thi",
+)
+def add_event(competition_id: int, body: s.ThemNoiDungThi, db: DB, admin: Admin):
     if body.code not in EVENTS:
         raise HTTPException(422, "Chọn mã nội dung trong /api/catalog")
     if not db.execute(
@@ -99,8 +108,10 @@ def local_event(db, event_id):
         raise HTTPException(404, "Không tìm thấy nội dung của giải nội bộ")
 
 
-@router.post("/events/{event_id}/rounds", status_code=201, tags=["Giải đấu"])
-def new_round(event_id: int, body: s.RoundSetup, db: DB, admin: Admin):
+@router.post(
+    "/events/{event_id}/rounds", status_code=201, tags=["Giải đấu"], summary="Tạo vòng thi"
+)
+def new_round(event_id: int, body: s.TaoVongThi, db: DB, admin: Admin):
     local_event(db, event_id)
     return {
         "id": db.execute(
@@ -111,7 +122,12 @@ def new_round(event_id: int, body: s.RoundSetup, db: DB, admin: Admin):
     }
 
 
-@router.post("/events/{event_id}/registrations", status_code=201, tags=["Đăng ký thi"])
+@router.post(
+    "/events/{event_id}/registrations",
+    status_code=201,
+    tags=["Đăng ký thi"],
+    summary="Đăng ký dự thi",
+)
 def sign_up(event_id: int, db: DB, user: User):
     local_event(db, event_id)
     if user["role"] != "competitor":
@@ -127,7 +143,7 @@ def sign_up(event_id: int, db: DB, user: User):
     }
 
 
-@router.get("/registrations", tags=["Đăng ký thi"])
+@router.get("/registrations", tags=["Đăng ký thi"], summary="Xem danh sách đăng ký theo quyền")
 def registrations(db: DB, user: User, event_id: int | None = None):
     return [
         dict(r)
@@ -152,14 +168,14 @@ def editable_registration(db, rid):
     return item
 
 
-@router.put("/registrations/{rid}", tags=["Đăng ký thi"])
-def approve(rid: int, body: s.Approval, db: DB, admin: Admin):
+@router.put("/registrations/{rid}", tags=["Đăng ký thi"], summary="Duyệt hoặc hủy duyệt đăng ký")
+def approve(rid: int, body: s.DuyetDangKy, db: DB, admin: Admin):
     editable_registration(db, rid)
     db.execute("UPDATE registrations SET approved=? WHERE id=?", (body.approved, rid))
     return {"id": rid, "approved": body.approved}
 
 
-@router.delete("/registrations/{rid}", tags=["Đăng ký thi"])
+@router.delete("/registrations/{rid}", tags=["Đăng ký thi"], summary="Rút đơn đăng ký dự thi")
 def withdraw(rid: int, db: DB, user: User):
     if editable_registration(db, rid)["user_id"] != user["id"]:
         raise HTTPException(403, "Chỉ được hủy đăng ký của mình")
@@ -167,8 +183,8 @@ def withdraw(rid: int, db: DB, user: User):
     return {"withdrawn": rid}
 
 
-@router.post("/rounds/{rid}/start", tags=["Giải đấu"])
-def start(rid: int, body: s.Lineup, db: DB, admin: Admin):
+@router.post("/rounds/{rid}/start", tags=["Giải đấu"], summary="Mở vòng thi")
+def start(rid: int, body: s.DanhSachDuThi, db: DB, admin: Admin):
     rnd = db.execute("SELECT * FROM rounds WHERE id=? AND state='draft'", (rid,)).fetchone()
     if not rnd:
         raise HTTPException(409, "Cần một vòng đang chuẩn bị")

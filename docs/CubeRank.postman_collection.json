@@ -105,7 +105,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tên giải tiếng Việt có dấu\", () => pm.expect(pm.response.json().competitions.map(c => c.name)).to.include(\"Giải vô địch Rubik Việt Nam 2025\"));"
             ]
           }
         }
@@ -564,7 +565,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"UIT Open {{run}}\"\n}",
+          "raw": "{\n  \"name\": \"Giải Rubik sinh viên UIT {{run}}\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -634,7 +635,7 @@
       ]
     },
     {
-      "name": "15 · Tạo vòng",
+      "name": "15 · Tạo vòng chỉ công bố khi chốt",
       "request": {
         "method": "POST",
         "url": {
@@ -660,7 +661,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Chung kết\",\n  \"visibility\": \"public\"\n}",
+          "raw": "{\n  \"name\": \"Chung kết\",\n  \"visibility\": \"after\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -916,18 +917,18 @@
       ]
     },
     {
-      "name": "22 · Tra mã phiếu",
+      "name": "22 · Tra phiếu của chính mình",
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{baseUrl}}/rounds/{{round}}/rankings",
+          "raw": "{{baseUrl}}/rounds/{{round}}/my-card",
           "host": [
             "{{baseUrl}}"
           ],
           "path": [
             "rounds",
             "{{round}}",
-            "rankings"
+            "my-card"
           ]
         },
         "header": [
@@ -944,7 +945,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "pm.collectionVariables.set(\"card\", pm.response.json().rows[0].id);"
+              "pm.collectionVariables.set(\"card\", pm.response.json().id);",
+              "pm.test(\"Đúng chủ phiếu, không lộ hạng\", () => {const p=pm.response.json(); pm.expect(p.name).to.eql(\"Thí sinh thử nghiệm\"); pm.expect(p).not.to.have.property(\"rank\");});"
             ]
           }
         }
@@ -1266,7 +1268,8 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lưu phản hồi tiếng Việt\", () => pm.expect(pm.response.json().response).to.eql(\"Đã đối chiếu phiếu\"));"
             ]
           }
         }

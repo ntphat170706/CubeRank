@@ -7,12 +7,13 @@
 | Phần | Ca kiểm thử | Kết quả |
 |---|---|---|
 | [Lớp tính điểm](../tests/test_scoring.py) | 20 trường hợp tính Ao5, Mo3, Bo3, DNF, DNS, làm tròn, phạt, hạng bằng nhau, thiếu và thừa lượt, mốc vượt | 20/20 |
-| [API và SQLite](../tests/test_api.py) | Kho dữ liệu, phiên đăng nhập, vòng đời giải, phát lại, ghi đồng thời, rollback, mở lại ứng dụng, dừng sớm | 8/8 |
+| [API và SQLite](../tests/test_api.py) | Kho dữ liệu, phiên đăng nhập, vòng đời giải, phát lại, ghi đồng thời, rollback, mở lại ứng dụng, dừng sớm, chuyển nhãn và lỗi tiếng Việt | 10/10 |
 | [Dữ liệu Postman](../tests/test_collection.py) | Phát tuần tự 33 HTTP request từ JSON vào TestClient, thay biến và kiểm tra mã phản hồi | 1/1 |
+| [Newman 6.2.1](ket-qua-newman.txt) | Chạy 33 request HTTP trên máy chủ tạm, gồm cả JavaScript trước và sau request | 39/39 phép kiểm tra |
 | [Hai cửa sổ Chrome](../tests/browser_check.py) | Đăng nhập, ghi và sửa điểm, khán giả tự cập nhật, tua lại, đổi vòng, kiểm tra chiều rộng màn hình 390 px | Đạt |
-| Chất lượng mã Python | Ruff kiểm tra 17 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
+| Chất lượng mã Python | Ruff kiểm tra 18 tệp Python. pip check kiểm tra phụ thuộc | Đạt |
 
-Tổng cộng 29 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau chỉnh sửa](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
+Tổng cộng 31 ca pytest. Có một cảnh báo từ Starlette về việc dùng httpx với TestClient. Khi cập nhật bộ thư viện cần kiểm tra lại tương thích với httpx2. Kịch bản Chrome và Newman chạy riêng. Ảnh khi [còn một lượt](desktop.png) và [sau chỉnh sửa](mobile.png) do kịch bản chụp. Kiểm tra di động dùng khung nhìn Chrome trên máy tính.
 
 ## Tái lập từ thư mục CubeRank
 
@@ -31,6 +32,8 @@ Kiểm thử trình duyệt cần Chrome và một thư viện tùy chọn đã 
 .\.venv\Scripts\python.exe -m pip install playwright==1.66.1
 .\.venv\Scripts\python.exe -m tests.browser_check
 ```
+
+Chạy `python -m tools.check_postman` từ môi trường dự án với Newman trong PATH hoặc bản cài tạm trên máy phát triển. Máy chủ dùng cổng ngẫu nhiên trên 127.0.0.1 và CSDL riêng. Bản ghi kết quả không chứa mật khẩu hoặc token.
 
 Muốn chạy bằng Postman, nhập [Collection](CubeRank.postman_collection.json), đặt adminPassword cục bộ, mở máy chủ và Run collection theo thứ tự mặc định. Khác với pytest, thao tác này chạy cả JavaScript trong Postman và tạo dữ liệu thật trong CSDL của máy chủ. Chưa chạy trực tiếp bằng ứng dụng Postman.
 

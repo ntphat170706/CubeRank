@@ -55,7 +55,7 @@ def check(url):
         expect(viewer.locator("#state")).to_contain_text("ĐÃ CHỐT")
         viewer.locator("#seek").press("ArrowLeft")
         expect(viewer.locator("#version")).to_contain_text("v79 / v80")
-        expect(viewer.locator("#headline")).to_contain_text("vượt VN")
+        expect(viewer.locator("#headline")).to_contain_text("vượt Thí sinh VN")
         assert not errors, errors
         browser.close()
         print("Browser OK: login, SSE, correction, replay, desktop + mobile")

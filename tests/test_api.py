@@ -32,8 +32,15 @@ def test_archive(client):
         assert all(x["rank"] for x in rows)
     assert len(cards) == 1807
     assert len({x["name"] for x in cards}) == 244
+    assert all(x["name"].startswith("Thí sinh VN") for x in cards)
     assert sum(len(x["times"]) for x in cards) == 8366
     with database(c.app.state.path) as db:
+        assert (
+            db.execute(
+                "SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            ).fetchone()[0]
+            == 9
+        )
         assert not db.execute("PRAGMA foreign_key_check").fetchall()
         assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     assert (
@@ -57,6 +64,43 @@ def test_login_and_logout(client):
         ).status_code
         == 422
     )
+
+
+def test_loi_tieng_viet(client):
+    r = client.post(
+        "/api/auth/register", json={"name": "Hà", "username": "minh", "password": "ngan!"}
+    )
+    assert r.status_code == 422
+    assert "Vui lòng kiểm tra trường password" in r.json()["detail"][0]["msg"]
+    assert "ngan!" not in r.text
+
+
+def test_chuyen_nhan_mau(tmp_path):
+    from app.db import initialize
+
+    path = tmp_path / "old.db"
+    initialize(path, admin_password="test-only", seed=False)
+    with database(path, write=True) as db:
+        db.executemany(
+            "INSERT INTO accounts(username,name,role) VALUES(?,?,'competitor')",
+            [("@wca_VN001", "VN001"), ("user1", "VN002")],
+        )
+        db.executemany(
+            "INSERT INTO competitions(name,source) VALUES('Vietnam Championship 2025',?)",
+            [("archive",), ("local",)],
+        )
+    for _ in range(2):
+        initialize(path)
+    with database(path) as db:
+        assert [r[0] for r in db.execute("SELECT name FROM accounts ORDER BY id")] == [
+            "Ban tổ chức",
+            "Thí sinh VN001",
+            "VN002",
+        ]
+        assert [r[0] for r in db.execute("SELECT name FROM competitions ORDER BY id")] == [
+            "Giải vô địch Rubik Việt Nam 2025",
+            "Vietnam Championship 2025",
+        ]
 
 
 def test_lifecycle(client):
@@ -84,13 +128,33 @@ def test_lifecycle(client):
     assert c.get(path + "/rankings").status_code == 403
     assert c.get(path + "/stream").status_code == 403
     assert c.get(path + "/compare?before=0&after=0").status_code == 403
+    assert c.get(path + "/chase?card_id=1&rival_id=2", headers=u).status_code == 403
     assert c.delete(f"/api/registrations/{g}", headers=u).status_code == 409
-    card = c.get(path + "/rankings", headers=h).json()["rows"][0]["id"]
+    assert c.get(path + "/my-card").status_code == 401
+    assert c.get(path + "/my-card", headers=h).status_code == 404
+    card = c.get(path + "/my-card", headers=u).json()["id"]
+    assert card == c.get(path + "/rankings", headers=h).json()["rows"][0]["id"]
+    other = {"name": "Hà Vy", "username": "user2", "password": "test-only"}
+    assert c.post("/api/auth/register", json=other).status_code == 201
+    other_headers = auth(c, "user2")
+    assert c.get(path + "/my-card", headers=other_headers).status_code == 404
+    assert (
+        c.post(
+            f"/api/cards/{card}/appeals", headers=other_headers, json={"message": "Kiểm tra điểm"}
+        ).status_code
+        == 403
+    )
     entry = f"{path}/cards/{card}/attempts"
     assert c.post(entry, headers=u, json={"raw_cs": 700, "version": 0}).status_code == 403
     for i in range(3):
         assert c.post(entry, headers=h, json={"raw_cs": 700 + i, "version": i}).status_code == 201
     assert c.post(entry, headers=h, json={"raw_cs": 704, "version": 3}).status_code == 409
+    assert c.get(path + "/my-card", headers=u).json() == {
+        "id": card,
+        "name": "Phạm An",
+        "times": [700, 701, 702],
+        "penalties": [0, 0, 0],
+    }
     aid = c.post(
         f"/api/cards/{card}/appeals", headers=u, json={"message": "Kiểm tra lượt 3"}
     ).json()["id"]

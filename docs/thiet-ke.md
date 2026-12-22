@@ -6,122 +6,146 @@ Khách xem bảng công khai và phát lại. Thí sinh đăng ký tài khoản,
 
 Mỗi vòng đi từ draft đến live rồi final. Không chỉnh sửa kho WCA. Có thể tạo nhiều bản demo, mỗi bản có giải và vòng độc lập. Hệ thống luôn gắn thể thức với mã nội dung trong EVENTS.
 
+## Sơ đồ chức năng
+
+Sơ đồ nhóm theo công việc của người dùng. Một chức năng có thể cần nhiều API. Danh sách dưới đây gồm 6 nhóm chức năng và 25 thao tác trên 24 mẫu URL, trong đó có một kênh SSE.
+
+```mermaid
+flowchart TB
+    A[CubeRank Live] --> B[Tài khoản]
+    A --> C[Giải đấu]
+    A --> D[Đăng ký dự thi]
+    A --> E[Ghi nhận điểm]
+    A --> F[Theo dõi kết quả]
+    A --> G[Tra soát]
+    B --> B1[Đăng ký, đăng nhập, đăng xuất]
+    C --> C1[Danh mục, tạo giải, thêm nội dung và vòng, mở vòng, tạo bản mẫu]
+    D --> D1[Nộp, xem, duyệt và rút đơn]
+    E --> E1[Ghi, sửa, xem lịch sử và chốt vòng]
+    F --> F1[Bảng hạng, so sánh, mốc vượt và cập nhật trực tiếp]
+    G --> G1[Phiếu cá nhân, gửi yêu cầu, xem và trả lời]
+```
+
+Tài khoản xác định quyền trong từng yêu cầu. Ban tổ chức tạo giải và chọn cách công bố cho mỗi vòng. Thí sinh nộp đơn, ban tổ chức duyệt và chọn danh sách mở vòng. Người nhập điểm phải gửi phiên bản đang xem. Khán giả theo dõi vòng công khai và so sánh các lần thay đổi. Thí sinh có thể xem phiếu của riêng mình qua GET /api/rounds/{rid}/my-card, ngay cả khi bảng xếp hạng chưa được công bố. API lấy người dùng từ phiên đăng nhập và chỉ trả mã phiếu, tên, thời gian cùng mức phạt.
+
+Chức năng nên chọn để minh họa là tìm mốc vượt đối thủ. Nó dùng lại cả quy tắc tính điểm và tiêu chí phụ khi bằng điểm, có thể kiểm chứng bằng hai kết quả liền kề 6,81 và 6,82 giây.
+
 ## Sơ đồ lớp nghiệp vụ tính hạng
 
 ```mermaid
 classDiagram
 direction TB
-class Attempt {
-    +int raw_cs
-    +int penalty_cs
-    +int value
+class LuotThi {
+    +int thoi_gian_goc
+    +int muc_phat
+    +int thoi_gian_sau_phat
     +__post_init__()
 }
-class Card {
-    +int id
-    +str name
-    +tuple attempts
-    +bool cutoff
+class PhieuThi {
+    +int ma_phieu
+    +str ten_thi_sinh
+    +tuple cac_luot
+    +bool dung_som
 }
-class Result {
-    +Card card
-    +int best
-    +int score
-    +str status
-    +int rank
+class KetQua {
+    +PhieuThi phieu
+    +int nhanh_nhat
+    +int thanh_tich
+    +str trang_thai
+    +int thu_hang
 }
-class Format {
+class TheThuc {
     <<abstract>>
-    +int size
-    +calculate(valid) int*
-    +evaluate(card) Result
-    +key(result) tuple
-    +rank(cards) list
+    +int so_luot
+    +tinh_thanh_tich(hop_le) int*
+    +cham_phieu(phieu) KetQua
+    +khoa_xep_hang(ket_qua) tuple
+    +xep_hang(ds_phieu) list
 }
-class AverageOf5 {
-    +int size = 5
-    +calculate(valid) int
-    +chase(card, rival) dict
+class TrungBinhLoaiBien5 {
+    +int so_luot = 5
+    +tinh_thanh_tich(hop_le) int
+    +tim_moc_vuot(phieu, doi_thu) dict
 }
-class MeanOf3 {
-    +int size = 3
-    +calculate(valid) int
+class TrungBinh3 {
+    +int so_luot = 3
+    +tinh_thanh_tich(hop_le) int
 }
-class BestOf3 {
-    +int size = 3
-    +calculate(valid) int
+class TotNhat3 {
+    +int so_luot = 3
+    +tinh_thanh_tich(hop_le) int
 }
-Card "1" *-- "0..5" Attempt : attempts
-Result --> "1" Card : card
-Format <|-- AverageOf5
-Format <|-- MeanOf3
-Format <|-- BestOf3
-Format ..> Card : evaluate
-Format ..> Result : rank
-AverageOf5 ..> Result : chase
+PhieuThi "1" *-- "0..5" LuotThi : cac_luot
+KetQua --> "1" PhieuThi : phieu
+TheThuc <|-- TrungBinhLoaiBien5
+TheThuc <|-- TrungBinh3
+TheThuc <|-- TotNhat3
+TheThuc ..> PhieuThi : cham_phieu
+TheThuc ..> KetQua : xep_hang
+TrungBinhLoaiBien5 ..> KetQua : tim_moc_vuot
 ```
 
-Attempt, Card và Result bất biến. Các trường best, score, rank có thể chưa có giá trị. Format gom các bước dùng chung gồm kiểm tra số lượt, lọc kết quả hợp lệ, tính lượt tốt nhất và xếp hạng. calculate là phương thức trừu tượng. Ví dụ, MeanOf3 cần đủ ba lượt hợp lệ, AverageOf5 cho phép một DNF. Cách này tương ứng với đa hình trong BTTH4.
+LuotThi, PhieuThi và KetQua bất biến. Các trường nhanh_nhat, thanh_tich, thu_hang có thể chưa có giá trị. TheThuc gom các bước dùng chung gồm kiểm tra số lượt, lọc kết quả hợp lệ, tính lượt tốt nhất và xếp hạng. tinh_thanh_tich là phương thức trừu tượng. Ví dụ, TrungBinh3 cần đủ ba lượt hợp lệ, TrungBinhLoaiBien5 cho phép một DNF. Cách này tương ứng với đa hình trong BTTH4.
 
 ### Các lớp nhận dữ liệu ở tầng API
 
 ```mermaid
 classDiagram
-class Input {
+class DuLieuDauVao {
     +model_config
 }
-class Login {
+class DangNhap {
     +str username
     +str password
 }
-class Registration {
+class DangKyTaiKhoan {
     +str name
 }
-class Competition {
+class TaoGiaiDau {
     +str name
 }
-class Event {
+class ThemNoiDungThi {
     +str code
 }
-class RoundSetup {
+class TaoVongThi {
     +str name
     +str visibility
 }
-class Approval {
+class DuyetDangKy {
     +bool approved
 }
-class Lineup {
+class DanhSachDuThi {
     +list registration_ids
 }
-class Version {
+class PhienBan {
     +int version
 }
-class Solve {
+class GhiLuotThi {
     +str status
     +int raw_cs
     +int penalty_cs
-    +validate_attempt()
+    +kiem_tra_luot_thi()
 }
-class Correction {
+class SuaLuotThi {
     +str reason
 }
-class Message {
+class NoiDungTraSoat {
     +str message
 }
-Input <|-- Login
-Login <|-- Registration
-Input <|-- Competition
-Input <|-- Event
-Input <|-- RoundSetup
-Input <|-- Approval
-Input <|-- Lineup
-Input <|-- Version
-Version <|-- Solve
-Solve <|-- Correction
-Input <|-- Message
+DuLieuDauVao <|-- DangNhap
+DangNhap <|-- DangKyTaiKhoan
+DuLieuDauVao <|-- TaoGiaiDau
+DuLieuDauVao <|-- ThemNoiDungThi
+DuLieuDauVao <|-- TaoVongThi
+DuLieuDauVao <|-- DuyetDangKy
+DuLieuDauVao <|-- DanhSachDuThi
+DuLieuDauVao <|-- PhienBan
+PhienBan <|-- GhiLuotThi
+GhiLuotThi <|-- SuaLuotThi
+DuLieuDauVao <|-- NoiDungTraSoat
 ```
 
-Các lớp Pydantic có nhiệm vụ kiểm tra kiểu, miền giá trị và quan hệ giữa các trường. Registration ở đây là mẫu đăng ký tài khoản. Bảng registrations lưu đăng ký dự thi của một tài khoản cho một nội dung.
+Các lớp Pydantic có nhiệm vụ kiểm tra kiểu, miền giá trị và quan hệ giữa các trường. DangKyTaiKhoan ở đây là mẫu đăng ký tài khoản. Bảng registrations lưu đăng ký dự thi của một tài khoản cho một nội dung.
 
 ## ERD của 9 bảng SQLite
 

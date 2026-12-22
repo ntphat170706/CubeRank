@@ -18,19 +18,25 @@ def privileged(viewer):
     return viewer is not None and viewer["role"] == "organizer"
 
 
-@router.get("/rounds/{rid}/rankings")
+@router.get("/rounds/{rid}/rankings", summary="Xem bảng xếp hạng theo phiên bản")
 def rankings(rid: int, db: DB, user: Viewer, version: int | None = None):
     """Bảng hạng hiện tại hoặc sau N lần nhập, sửa điểm. Đơn vị 1/100 giây."""
     return service.board(db, rid, version, privileged(user))
 
 
-@router.get("/rounds/{rid}/chase")
+@router.get("/rounds/{rid}/my-card", summary="Xem phiếu thi cá nhân")
+def my_card(rid: int, db: DB, user: User):
+    """Xem phiếu của chính mình để tra soát, kể cả khi bảng hạng chưa công bố."""
+    return service.phieu_ca_nhan(db, rid, user["id"])
+
+
+@router.get("/rounds/{rid}/chase", summary="Tính mốc vượt đối thủ ở lượt cuối")
 def chase(rid: int, card_id: int, rival_id: int, db: DB, user: Viewer, version: int | None = None):
     """Mốc vượt một đối thủ đã hoàn thành Ao5, giữ nguyên các kết quả khác."""
     return service.chase(db, rid, card_id, rival_id, version, privileged(user))
 
 
-@router.get("/rounds/{rid}/compare")
+@router.get("/rounds/{rid}/compare", summary="So sánh hai phiên bản")
 def compare(rid: int, before: int, after: int, db: DB, user: Viewer):
     admin = privileged(user)
     a = service.board(db, rid, before, admin)
@@ -39,7 +45,7 @@ def compare(rid: int, before: int, after: int, db: DB, user: Viewer):
     return [{"before": old[r["id"]], "after": r} for r in b["rows"] if old[r["id"]] != r]
 
 
-@router.get("/rounds/{rid}/history")
+@router.get("/rounds/{rid}/history", summary="Xem lịch sử nhập và sửa điểm")
 def history(rid: int, db: DB, admin: Admin):
     service.get_round(db, rid)
     return [
@@ -50,23 +56,23 @@ def history(rid: int, db: DB, admin: Admin):
     ]
 
 
-@router.post("/rounds/{rid}/cards/{cid}/attempts", status_code=201)
-def submit(rid: int, cid: int, body: s.Solve, db: DB, admin: Admin):
+@router.post("/rounds/{rid}/cards/{cid}/attempts", status_code=201, summary="Ghi lượt thi")
+def submit(rid: int, cid: int, body: s.GhiLuotThi, db: DB, admin: Admin):
     return service.record(db, rid, cid, body, admin["id"])
 
 
-@router.put("/rounds/{rid}/cards/{cid}/attempts/{number}")
-def correct(rid: int, cid: int, number: int, body: s.Correction, db: DB, admin: Admin):
+@router.put("/rounds/{rid}/cards/{cid}/attempts/{number}", summary="Sửa lượt thi kèm lý do")
+def correct(rid: int, cid: int, number: int, body: s.SuaLuotThi, db: DB, admin: Admin):
     return service.record(db, rid, cid, body, admin["id"], number)
 
 
-@router.post("/rounds/{rid}/finalize")
-def finish(rid: int, body: s.Version, db: DB, admin: Admin):
+@router.post("/rounds/{rid}/finalize", summary="Chốt vòng thi")
+def finish(rid: int, body: s.PhienBan, db: DB, admin: Admin):
     return service.finalize(db, rid, body.version)
 
 
-@router.post("/cards/{cid}/appeals", status_code=201)
-def appeal(cid: int, body: s.Message, db: DB, user: User):
+@router.post("/cards/{cid}/appeals", status_code=201, summary="Gửi yêu cầu kiểm tra điểm")
+def appeal(cid: int, body: s.NoiDungTraSoat, db: DB, user: User):
     item = db.execute(
         """SELECT c.round_id FROM cards c JOIN registrations g ON c.registration_id=g.id
         WHERE c.id=? AND g.user_id=?""",
@@ -84,7 +90,7 @@ def appeal(cid: int, body: s.Message, db: DB, user: User):
     }
 
 
-@router.get("/appeals")
+@router.get("/appeals", summary="Xem yêu cầu kiểm tra theo quyền")
 def appeals(db: DB, user: User):
     return [
         dict(r)
@@ -97,8 +103,8 @@ def appeals(db: DB, user: User):
     ]
 
 
-@router.put("/appeals/{aid}")
-def resolve(aid: int, body: s.Message, db: DB, admin: Admin):
+@router.put("/appeals/{aid}", summary="Phản hồi yêu cầu kiểm tra")
+def resolve(aid: int, body: s.NoiDungTraSoat, db: DB, admin: Admin):
     count = db.execute(
         "UPDATE appeals SET reviewer=?,response=? WHERE id=? AND response IS NULL",
         (admin["id"], body.message, aid),
@@ -116,7 +122,9 @@ def public_state(path, rid):
         return rnd["version"], rnd["state"]
 
 
-@router.get("/rounds/{rid}/stream", response_class=StreamingResponse)
+@router.get(
+    "/rounds/{rid}/stream", response_class=StreamingResponse, summary="Theo dõi cập nhật trực tiếp"
+)
 def stream(rid: int, request: Request):
     """Kênh công khai chỉ báo số phiên bản. Client lấy lại snapshot qua GET."""
     path = request.app.state.path

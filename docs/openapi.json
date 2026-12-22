@@ -11,13 +11,13 @@
         "tags": [
           "Tài khoản"
         ],
-        "summary": "Register",
+        "summary": "Đăng ký tài khoản thí sinh",
         "operationId": "register_api_auth_register_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Registration"
+                "$ref": "#/components/schemas/DangKyTaiKhoan"
               }
             }
           },
@@ -50,13 +50,13 @@
         "tags": [
           "Tài khoản"
         ],
-        "summary": "Login",
+        "summary": "Đăng nhập",
         "operationId": "login_api_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Login"
+                "$ref": "#/components/schemas/DangNhap"
               }
             }
           },
@@ -89,7 +89,7 @@
         "tags": [
           "Tài khoản"
         ],
-        "summary": "Logout",
+        "summary": "Đăng xuất",
         "operationId": "logout_api_auth_logout_post",
         "responses": {
           "200": {
@@ -113,7 +113,7 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "Copy Final",
+        "summary": "Tạo bản sao chung kết để thực hành",
         "description": "Tạo bản sao chung kết 3×3 lúc đã nhập 79/80 lượt.",
         "operationId": "copy_final_api_demo_post",
         "responses": {
@@ -138,7 +138,7 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "Catalog",
+        "summary": "Xem danh mục giải và vòng thi",
         "operationId": "catalog_api_catalog_get",
         "responses": {
           "200": {
@@ -157,13 +157,13 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "New Competition",
+        "summary": "Tạo giải đấu",
         "operationId": "new_competition_api_competitions_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Competition"
+                "$ref": "#/components/schemas/TaoGiaiDau"
               }
             }
           },
@@ -201,7 +201,7 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "Add Event",
+        "summary": "Thêm nội dung thi",
         "operationId": "add_event_api_competitions__competition_id__events_post",
         "security": [
           {
@@ -224,7 +224,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Event"
+                "$ref": "#/components/schemas/ThemNoiDungThi"
               }
             }
           }
@@ -256,7 +256,7 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "New Round",
+        "summary": "Tạo vòng thi",
         "operationId": "new_round_api_events__event_id__rounds_post",
         "security": [
           {
@@ -279,7 +279,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RoundSetup"
+                "$ref": "#/components/schemas/TaoVongThi"
               }
             }
           }
@@ -311,7 +311,7 @@
         "tags": [
           "Đăng ký thi"
         ],
-        "summary": "Sign Up",
+        "summary": "Đăng ký dự thi",
         "operationId": "sign_up_api_events__event_id__registrations_post",
         "security": [
           {
@@ -356,7 +356,7 @@
         "tags": [
           "Đăng ký thi"
         ],
-        "summary": "Registrations",
+        "summary": "Xem danh sách đăng ký theo quyền",
         "operationId": "registrations_api_registrations_get",
         "security": [
           {
@@ -408,7 +408,7 @@
         "tags": [
           "Đăng ký thi"
         ],
-        "summary": "Approve",
+        "summary": "Duyệt hoặc hủy duyệt đăng ký",
         "operationId": "approve_api_registrations__rid__put",
         "security": [
           {
@@ -431,7 +431,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Approval"
+                "$ref": "#/components/schemas/DuyetDangKy"
               }
             }
           }
@@ -461,7 +461,7 @@
         "tags": [
           "Đăng ký thi"
         ],
-        "summary": "Withdraw",
+        "summary": "Rút đơn đăng ký dự thi",
         "operationId": "withdraw_api_registrations__rid__delete",
         "security": [
           {
@@ -506,7 +506,7 @@
         "tags": [
           "Giải đấu"
         ],
-        "summary": "Start",
+        "summary": "Mở vòng thi",
         "operationId": "start_api_rounds__rid__start_post",
         "security": [
           {
@@ -529,7 +529,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Lineup"
+                "$ref": "#/components/schemas/DanhSachDuThi"
               }
             }
           }
@@ -561,7 +561,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Rankings",
+        "summary": "Xem bảng xếp hạng theo phiên bản",
         "description": "Bảng hạng hiện tại hoặc sau N lần nhập, sửa điểm. Đơn vị 1/100 giây.",
         "operationId": "rankings_api_rounds__rid__rankings_get",
         "security": [
@@ -618,12 +618,58 @@
         }
       }
     },
+    "/api/rounds/{rid}/my-card": {
+      "get": {
+        "tags": [
+          "Kết quả"
+        ],
+        "summary": "Xem phiếu thi cá nhân",
+        "description": "Xem phiếu của chính mình để tra soát, kể cả khi bảng hạng chưa công bố.",
+        "operationId": "my_card_api_rounds__rid__my_card_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/rounds/{rid}/chase": {
       "get": {
         "tags": [
           "Kết quả"
         ],
-        "summary": "Chase",
+        "summary": "Tính mốc vượt đối thủ ở lượt cuối",
         "description": "Mốc vượt một đối thủ đã hoàn thành Ao5, giữ nguyên các kết quả khác.",
         "operationId": "chase_api_rounds__rid__chase_get",
         "security": [
@@ -703,7 +749,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Compare",
+        "summary": "So sánh hai phiên bản",
         "operationId": "compare_api_rounds__rid__compare_get",
         "security": [
           {
@@ -766,7 +812,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "History",
+        "summary": "Xem lịch sử nhập và sửa điểm",
         "operationId": "history_api_rounds__rid__history_get",
         "security": [
           {
@@ -811,7 +857,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Submit",
+        "summary": "Ghi lượt thi",
         "operationId": "submit_api_rounds__rid__cards__cid__attempts_post",
         "security": [
           {
@@ -843,7 +889,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Solve"
+                "$ref": "#/components/schemas/GhiLuotThi"
               }
             }
           }
@@ -875,7 +921,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Correct",
+        "summary": "Sửa lượt thi kèm lý do",
         "operationId": "correct_api_rounds__rid__cards__cid__attempts__number__put",
         "security": [
           {
@@ -916,7 +962,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Correction"
+                "$ref": "#/components/schemas/SuaLuotThi"
               }
             }
           }
@@ -948,7 +994,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Finish",
+        "summary": "Chốt vòng thi",
         "operationId": "finish_api_rounds__rid__finalize_post",
         "security": [
           {
@@ -971,7 +1017,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Version"
+                "$ref": "#/components/schemas/PhienBan"
               }
             }
           }
@@ -1003,7 +1049,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Appeal",
+        "summary": "Gửi yêu cầu kiểm tra điểm",
         "operationId": "appeal_api_cards__cid__appeals_post",
         "security": [
           {
@@ -1026,7 +1072,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Message"
+                "$ref": "#/components/schemas/NoiDungTraSoat"
               }
             }
           }
@@ -1058,7 +1104,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Appeals",
+        "summary": "Xem yêu cầu kiểm tra theo quyền",
         "operationId": "appeals_api_appeals_get",
         "responses": {
           "200": {
@@ -1082,7 +1128,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Resolve",
+        "summary": "Phản hồi yêu cầu kiểm tra",
         "operationId": "resolve_api_appeals__aid__put",
         "security": [
           {
@@ -1105,7 +1151,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Message"
+                "$ref": "#/components/schemas/NoiDungTraSoat"
               }
             }
           }
@@ -1137,7 +1183,7 @@
         "tags": [
           "Kết quả"
         ],
-        "summary": "Stream",
+        "summary": "Theo dõi cập nhật trực tiếp",
         "description": "Kênh công khai chỉ báo số phiên bản. Client lấy lại snapshot qua GET.",
         "operationId": "stream_api_rounds__rid__stream_get",
         "parameters": [
@@ -1171,7 +1217,80 @@
   },
   "components": {
     "schemas": {
-      "Approval": {
+      "DangKyTaiKhoan": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{3,40}$",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "examples": [
+              "Nguyễn Minh Anh"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password",
+          "name"
+        ],
+        "title": "DangKyTaiKhoan"
+      },
+      "DangNhap": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{3,40}$",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "DangNhap"
+      },
+      "DanhSachDuThi": {
+        "properties": {
+          "registration_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Registration Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "registration_ids"
+        ],
+        "title": "DanhSachDuThi"
+      },
+      "DuyetDangKy": {
         "properties": {
           "approved": {
             "type": "boolean",
@@ -1183,25 +1302,103 @@
         "required": [
           "approved"
         ],
-        "title": "Approval"
+        "title": "DuyetDangKy"
       },
-      "Competition": {
+      "GhiLuotThi": {
         "properties": {
-          "name": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "status": {
             "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Name"
+            "enum": [
+              "OK",
+              "DNF",
+              "DNS"
+            ],
+            "title": "Status",
+            "default": "OK"
+          },
+          "raw_cs": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMaximum": 60000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Cs"
+          },
+          "penalty_cs": {
+            "type": "integer",
+            "enum": [
+              0,
+              200
+            ],
+            "title": "Penalty Cs",
+            "default": 0
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "name"
+          "version"
         ],
-        "title": "Competition"
+        "title": "GhiLuotThi"
       },
-      "Correction": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NoiDungTraSoat": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Message",
+            "examples": [
+              "Kiểm tra lại lượt thi thứ ba"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "NoiDungTraSoat"
+      },
+      "PhienBan": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "PhienBan"
+      },
+      "SuaLuotThi": {
         "properties": {
           "version": {
             "type": "integer",
@@ -1244,7 +1441,10 @@
             "type": "string",
             "maxLength": 500,
             "minLength": 3,
-            "title": "Reason"
+            "title": "Reason",
+            "examples": [
+              "Đối chiếu phiếu gốc"
+            ]
           }
         },
         "additionalProperties": false,
@@ -1253,133 +1453,37 @@
           "version",
           "reason"
         ],
-        "title": "Correction"
+        "title": "SuaLuotThi"
       },
-      "Event": {
+      "TaoGiaiDau": {
         "properties": {
-          "code": {
+          "name": {
             "type": "string",
-            "maxLength": 12,
-            "minLength": 2,
-            "title": "Code",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
             "examples": [
-              "333"
+              "Giải Rubik sinh viên UIT"
             ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "code"
-        ],
-        "title": "Event"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
-      "Lineup": {
-        "properties": {
-          "registration_ids": {
-            "items": {
-              "type": "integer"
-            },
-            "type": "array",
-            "maxItems": 500,
-            "minItems": 1,
-            "title": "Registration Ids"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "registration_ids"
-        ],
-        "title": "Lineup"
-      },
-      "Login": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{3,40}$",
-            "title": "Username"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "username",
-          "password"
-        ],
-        "title": "Login"
-      },
-      "Message": {
-        "properties": {
-          "message": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 3,
-            "title": "Message"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "message"
-        ],
-        "title": "Message"
-      },
-      "Registration": {
-        "properties": {
-          "username": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_.-]{3,40}$",
-            "title": "Username"
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password"
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Name"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "username",
-          "password",
           "name"
         ],
-        "title": "Registration"
+        "title": "TaoGiaiDau"
       },
-      "RoundSetup": {
+      "TaoVongThi": {
         "properties": {
           "name": {
             "type": "string",
             "maxLength": 80,
             "minLength": 1,
-            "title": "Name"
+            "title": "Name",
+            "examples": [
+              "Chung kết"
+            ]
           },
           "visibility": {
             "type": "string",
@@ -1396,54 +1500,26 @@
         "required": [
           "name"
         ],
-        "title": "RoundSetup"
+        "title": "TaoVongThi"
       },
-      "Solve": {
+      "ThemNoiDungThi": {
         "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Version"
-          },
-          "status": {
+          "code": {
             "type": "string",
-            "enum": [
-              "OK",
-              "DNF",
-              "DNS"
-            ],
-            "title": "Status",
-            "default": "OK"
-          },
-          "raw_cs": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMaximum": 60000.0,
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Raw Cs"
-          },
-          "penalty_cs": {
-            "type": "integer",
-            "enum": [
-              0,
-              200
-            ],
-            "title": "Penalty Cs",
-            "default": 0
+            "maxLength": 12,
+            "minLength": 2,
+            "title": "Code",
+            "examples": [
+              "333"
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "version"
+          "code"
         ],
-        "title": "Solve"
+        "title": "ThemNoiDungThi"
       },
       "ValidationError": {
         "properties": {
@@ -1484,21 +1560,6 @@
           "type"
         ],
         "title": "ValidationError"
-      },
-      "Version": {
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 0.0,
-            "title": "Version"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "version"
-        ],
-        "title": "Version"
       }
     },
     "securitySchemes": {

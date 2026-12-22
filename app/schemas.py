@@ -2,55 +2,55 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
-Note = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+Ten = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+GhiChu = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
 
 
-class Input(BaseModel):
+class DuLieuDauVao(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Login(Input):
+class DangNhap(DuLieuDauVao):
     username: str = Field(pattern="^[A-Za-z0-9_.-]{3,40}$")
     password: str = Field(min_length=8, max_length=128)
 
 
-class Registration(Login):
-    name: Name
+class DangKyTaiKhoan(DangNhap):
+    name: Ten = Field(examples=["Nguyễn Minh Anh"])
 
 
-class Competition(Input):
-    name: Name
+class TaoGiaiDau(DuLieuDauVao):
+    name: Ten = Field(examples=["Giải Rubik sinh viên UIT"])
 
 
-class Event(Input):
+class ThemNoiDungThi(DuLieuDauVao):
     code: str = Field(min_length=2, max_length=12, examples=["333"])
 
 
-class RoundSetup(Input):
-    name: Name
+class TaoVongThi(DuLieuDauVao):
+    name: Ten = Field(examples=["Chung kết"])
     visibility: Literal["public", "after"] = "public"
 
 
-class Approval(Input):
+class DuyetDangKy(DuLieuDauVao):
     approved: bool
 
 
-class Lineup(Input):
+class DanhSachDuThi(DuLieuDauVao):
     registration_ids: list[int] = Field(min_length=1, max_length=500)
 
 
-class Version(Input):
+class PhienBan(DuLieuDauVao):
     version: int = Field(ge=0, strict=True)
 
 
-class Solve(Version):
+class GhiLuotThi(PhienBan):
     status: Literal["OK", "DNF", "DNS"] = "OK"
     raw_cs: int | None = Field(None, gt=0, lt=60000, strict=True)
     penalty_cs: Literal[0, 200] = 0
 
     @model_validator(mode="after")
-    def validate_attempt(self):
+    def kiem_tra_luot_thi(self):
         if self.status == "OK":
             if self.raw_cs is None or self.raw_cs + self.penalty_cs >= 60000:
                 raise ValueError("Lượt OK cần thời gian sau phạt dưới 10 phút")
@@ -59,9 +59,9 @@ class Solve(Version):
         return self
 
 
-class Correction(Solve):
-    reason: Note
+class SuaLuotThi(GhiLuotThi):
+    reason: GhiChu = Field(examples=["Đối chiếu phiếu gốc"])
 
 
-class Message(Input):
-    message: Note
+class NoiDungTraSoat(DuLieuDauVao):
+    message: GhiChu = Field(examples=["Kiểm tra lại lượt thi thứ ba"])
