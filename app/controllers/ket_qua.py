@@ -24,6 +24,12 @@ def rankings(rid: int, db: DB, user: Viewer, version: int | None = None):
     return service.board(db, rid, version, privileged(user))
 
 
+@router.get("/rounds/{rid}/cards/{cid}/explanation", summary="Giải thích thành tích và thứ hạng")
+def explanation(rid: int, cid: int, db: DB, user: Viewer, version: int | None = None):
+    """Xem từng lượt sau phạt, cách chọn lượt, phép tính và tiêu chí phụ tại phiên bản đã chọn."""
+    return service.explanation(db, rid, cid, version, privileged(user))
+
+
 @router.get("/rounds/{rid}/my-card", summary="Xem phiếu thi cá nhân")
 def my_card(rid: int, db: DB, user: User):
     """Xem phiếu của chính mình để tra soát, kể cả khi bảng hạng chưa công bố."""

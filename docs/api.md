@@ -16,6 +16,7 @@
 | DELETE | `/api/registrations/{rid}` | Rút đơn đăng ký dự thi | `withdraw` |
 | POST | `/api/rounds/{rid}/start` | Mở vòng thi | `start` |
 | GET | `/api/rounds/{rid}/rankings` | Xem bảng xếp hạng theo phiên bản | `rankings` |
+| GET | `/api/rounds/{rid}/cards/{cid}/explanation` | Giải thích thành tích và thứ hạng | `explanation` |
 | GET | `/api/rounds/{rid}/my-card` | Xem phiếu thi cá nhân | `my_card` |
 | GET | `/api/rounds/{rid}/chase` | Tính mốc vượt đối thủ ở lượt cuối | `chase` |
 | GET | `/api/rounds/{rid}/compare` | So sánh hai phiên bản | `compare` |

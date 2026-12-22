@@ -42,4 +42,4 @@ def test_postman_requests(tmp_path):
                     ctx[pair[1]] = (
                         r.json()["rows"][0]["id"] if pair[2] == "rows[0].id" else r.json()[pair[2]]
                     )
-        assert len(collection["item"]) == 33
+        assert len(collection["item"]) == 34

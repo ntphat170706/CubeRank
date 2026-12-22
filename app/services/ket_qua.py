@@ -3,6 +3,7 @@
 from fastapi import HTTPException
 
 from app.db import read_cards
+from app.engine.giai_thich import giai_thich
 from app.engine.phan_tich import PhanTichLuotCuoi
 from app.engine.xep_hang import BoXepHang
 from app.models.the_thuc import DNF, DNS, EVENTS, FORMATS, TrungBinhLoaiBien5
@@ -29,7 +30,7 @@ def check_write(rnd, version):
         raise HTTPException(409, str(exc)) from exc
 
 
-def board(db, rid, version, admin):
+def doc_vong(db, rid, version, admin):
     rnd = get_round(db, rid)
     check_view(rnd, admin)
     current = rnd["version"]
@@ -39,6 +40,21 @@ def board(db, rid, version, admin):
     title, code = EVENTS[rnd["code"]]
     fmt = FORMATS[code]
     cards = read_cards(db, rid, version)
+    return rnd, version, title, code, fmt, cards
+
+
+def explanation(db, rid, cid, version, admin):
+    _, version, _, code, fmt, cards = doc_vong(db, rid, version, admin)
+    bang = BoXepHang(fmt).xep_hang(cards)
+    for kq in bang:
+        if kq.phieu.ma_phieu == cid:
+            return {"version": version, **giai_thich(kq, bang, code, fmt.so_luot)}
+    raise HTTPException(404, "Không tìm thấy phiếu trong vòng thi")
+
+
+def board(db, rid, version, admin):
+    rnd, version, title, code, fmt, cards = doc_vong(db, rid, version, admin)
+    current = rnd["version"]
     rows = []
     for result in BoXepHang(fmt).xep_hang(cards):
         card = result.phieu
@@ -81,16 +97,10 @@ def phieu_ca_nhan(db, rid, user_id):
 
 
 def chase(db, rid, card_id, rival_id, version, admin):
-    rnd = get_round(db, rid)
-    check_view(rnd, admin)
-    if version is None:
-        version = rnd["version"]
-    if not 0 <= version <= rnd["version"]:
-        raise HTTPException(404, "Không có phiên bản này")
-    fmt = FORMATS[EVENTS[rnd["code"]][1]]
+    _, version, _, _, fmt, ds = doc_vong(db, rid, version, admin)
     if not isinstance(fmt, TrungBinhLoaiBien5):
         raise HTTPException(422, "Chỉ phân tích lượt cuối cho Ao5")
-    cards = {c.ma_phieu: c for c in read_cards(db, rid, version)}
+    cards = {c.ma_phieu: c for c in ds}
     if card_id not in cards or rival_id not in cards:
         raise HTTPException(404, "Phiếu không thuộc vòng này")
     try:

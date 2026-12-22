@@ -236,6 +236,46 @@
       ]
     },
     {
+      "name": "05b · Giải thích mốc 6,81 giây",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/cards/{{card_id}}/explanation?version=80",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "cards",
+            "{{card_id}}",
+            "explanation"
+          ],
+          "query": [
+            {
+              "key": "version",
+              "value": "80"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"K hạng 2\",()=>pm.expect(pm.response.json().rank).to.eql(2));",
+              "pm.test(\"Giữ lượt 1, 2, 5\",()=>pm.expect(pm.response.json().attempts.filter(x=>x.counted).map(x=>x.number)).to.eql([1,2,5]));",
+              "pm.test(\"So lượt tốt nhất\",()=>pm.expect(pm.response.json().ranking_reason).to.include(\"5,71\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "06 · Ngăn ghi đè dữ liệu cũ",
       "request": {
         "method": "POST",

@@ -65,6 +65,16 @@ form p{font-size:14px;color:var(--muted);margin:12px 0}
 [role=alert]{color:#a62523}
 #message{background:#ffefeb;border-radius:10px;padding:12px;margin-bottom:12px}
 [hidden]{display:none!important}
+button.detail{background:none;border:0;padding:3px 0;text-decoration:underline;text-decoration-color:#ced7e5;text-underline-offset:4px}
+button.detail:hover{text-decoration-color:currentColor}
+#explanation{width:min(94vw,520px);overflow-wrap:anywhere}
+#when{color:var(--blue);font-size:14px;font-weight:600}
+#who{margin:8px 0}
+#attemptDetails{padding:0}
+#attemptDetails li{display:grid;grid-template-columns:18% 39% 43%;align-items:center;padding:9px 6px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+#attemptDetails li.counted{color:#00634e;background:#edfff8}
+#calculation{padding:12px 10px;color:white;background:#102343;border-radius:9px;font-weight:600;text-align:center}
+#rankReason{margin-top:12px}
 @media(max-width:760px){
   nav a{display:none}.stage{padding:19px}.hero{width:100%}#cube{width:94px;right:2%;opacity:.19}
   #tiles span{font-size:14px;padding:5px 8px}#tiles{gap:5px}

@@ -3,7 +3,7 @@
   "info": {
     "title": "CubeRank Live",
     "description": "IE221 · Điểm thời gian dùng 1/100 giây. DNF = -1, DNS = -2. Đăng nhập và dán access_token vào Authorize.",
-    "version": "1.0"
+    "version": "1.1"
   },
   "paths": {
     "/api/auth/register": {
@@ -114,7 +114,6 @@
           "Giải đấu"
         ],
         "summary": "Tạo bản sao chung kết để thực hành",
-        "description": "Tạo bản sao chung kết 3×3 lúc đã nhập 79/80 lượt.",
         "operationId": "copy_final_api_demo_post",
         "responses": {
           "201": {
@@ -577,6 +576,77 @@
             "schema": {
               "type": "integer",
               "title": "Rid"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rounds/{rid}/cards/{cid}/explanation": {
+      "get": {
+        "tags": [
+          "Kết quả"
+        ],
+        "summary": "Giải thích thành tích và thứ hạng",
+        "description": "Xem từng lượt sau phạt, cách chọn lượt, phép tính và tiêu chí phụ tại phiên bản đã chọn.",
+        "operationId": "explanation_api_rounds__rid__cards__cid__explanation_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rid"
+            }
+          },
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Cid"
             }
           },
           {

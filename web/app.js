@@ -38,10 +38,35 @@ function renderRows(){
        (r.penalties[i]?" <small>+2</small>":"")+"</td>").join("");
     const score=r.status==="cutoff"?"Dừng sớm":r.status==="absent"?"Vắng":r.status==="pending"?
       "<small>"+r.times.length+"/"+data.size+" lượt</small>":seconds(r.score_cs);
-    return '<tr class="'+(focus?"focus":"")+'"><td>'+badge+"</td><td>"+escapeText(r.name)
+    const link='<button type="button" class="detail" data-card="'+r.id+'" title="Xem cách tính điểm">'+escapeText(r.name)+'</button>';
+    return '<tr class="'+(focus?"focus":"")+'"><td>'+badge+"</td><td>"+link
       +"</td>"+cells+"<td>"+seconds(r.best_cs)+"</td><td>"+score+"</td></tr>";
   }).join("")||'<tr><td colspan="9">Không có thí sinh phù hợp.</td></tr>';
 }
+$("board").onclick=async event=>{
+  const trigger=event.target.closest("[data-card]");
+  if(!trigger)return;
+  if(replay)pause();
+  const round=rid, version=data.version;
+  try{
+    const result=await api("/rounds/"+round+"/cards/"+trigger.dataset.card+"/explanation?version="+version);
+    if(round!==rid)return;
+    $("when").textContent=result.format.toUpperCase()+" · Phiên bản "+result.version;
+    $("who").textContent=result.name+(result.rank?" · Hạng "+result.rank:"");
+    $("attemptDetails").replaceChildren();
+    for(const a of result.attempts){
+      const line=document.createElement("li");
+      const time=document.createElement("strong");
+      time.textContent=seconds(a.value_cs)+(a.penalty_cs?" (đã cộng 2 giây)":"");
+      line.classList.toggle("counted",a.counted);
+      line.append("Lượt "+a.number,time,a.reason);
+      $("attemptDetails").append(line);
+    }
+    $("calculation").textContent=result.calculation;
+    $("rankReason").textContent=result.ranking_reason;
+    $("explanation").showModal();
+  }catch(err){warn(err)}
+};
 function hero(label,headline,context,tiles){
   $("eyebrow").textContent=label;
   $("headline").textContent=headline;

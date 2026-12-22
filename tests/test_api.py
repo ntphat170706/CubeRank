@@ -134,6 +134,7 @@ def test_lifecycle(client):
     assert c.get(path + "/my-card", headers=h).status_code == 404
     card = c.get(path + "/my-card", headers=u).json()["id"]
     assert card == c.get(path + "/rankings", headers=h).json()["rows"][0]["id"]
+    assert c.get(f"{path}/cards/{card}/explanation", headers=u).status_code == 403
     other = {"name": "Hà Vy", "username": "user2", "password": "test-only"}
     assert c.post("/api/auth/register", json=other).status_code == 201
     other_headers = auth(c, "user2")
@@ -251,3 +252,48 @@ def test_cutoff_replay(client):
     for v, status in [(end - 1, "pending"), (end, "cutoff")]:
         rows = client.get(f"/api/rounds/{rid}/rankings?version={v}").json()["rows"]
         assert next(r for r in rows if r["id"] == cid)["status"] == status
+
+
+def test_giai_thich_theo_phien_ban(client):
+    c = client
+    h = auth(c)
+    d = c.post("/api/demo", headers=h).json()
+    url = f"/api/rounds/{d['round_id']}/cards/{d['card_id']}"
+    assert (
+        c.post(url + "/attempts", headers=h, json={"version": 79, "raw_cs": 681}).status_code == 201
+    )
+    assert (
+        c.put(
+            url + "/attempts/5",
+            headers=h,
+            json={"version": 80, "raw_cs": 685, "reason": "Xác minh phiếu"},
+        ).status_code
+        == 200
+    )
+    for v, rank, score in [(79, None, None), (80, 2, 601), (81, 3, 603)]:
+        a = c.get(url + f"/explanation?version={v}").json()
+        assert (a["rank"], a["score_cs"], a["version"]) == (rank, score, v)
+    assert c.get(url + "/explanation?version=82").status_code == 404
+    assert c.get(f"/api/rounds/{d['round_id']}/cards/0/explanation").status_code == 404
+
+
+def test_chot_dong_thoi_voi_sua(client):
+    c = client
+    h = auth(c)
+    d = c.post("/api/demo", headers=h).json()
+    base = f"/api/rounds/{d['round_id']}"
+    entry = base + f"/cards/{d['card_id']}/attempts"
+    c.post(entry, headers=h, json={"version": 79, "raw_cs": 681}).raise_for_status()
+    with ThreadPoolExecutor(2) as pool:
+        chot = pool.submit(c.post, base + "/finalize", headers=h, json={"version": 80})
+        sua = pool.submit(
+            c.put,
+            entry + "/5",
+            headers=h,
+            json={"version": 80, "raw_cs": 685, "reason": "Đối chiếu phiếu"},
+        )
+        assert sorted([chot.result().status_code, sua.result().status_code]) == [200, 409]
+    board = c.get(base + "/rankings").json()
+    assert (board["round"]["state"], board["version"]) == (
+        ("final", 80) if chot.result().status_code == 200 else ("live", 81)
+    )

@@ -3,141 +3,148 @@ newman
 CubeRank Live · IE221
 
 → 01 · Đăng nhập BTC
-  POST http://127.0.0.1:56108/api/auth/login [200 OK, 261B, 227ms]
+  POST http://127.0.0.1:58207/api/auth/login [200 OK, 261B, 301ms]
   √  HTTP 200
 
 → 02 · Danh mục
-  GET http://127.0.0.1:56108/api/catalog [200 OK, 7.11kB, 20ms]
+  GET http://127.0.0.1:58207/api/catalog [200 OK, 7.11kB, 11ms]
   √  HTTP 200
   √  Tên giải tiếng Việt có dấu
 
 → 03 · Tạo bản demo riêng
-  POST http://127.0.0.1:56108/api/demo [201 Created, 189B, 53ms]
+  POST http://127.0.0.1:58207/api/demo [201 Created, 189B, 47ms]
   √  HTTP 201
 
 → 04 · Tính mốc tranh hạng
-  GET http://127.0.0.1:56108/api/rounds/29/chase?card_id=1833&rival_id=1832 [200 OK, 265B, 54ms]
+  GET http://127.0.0.1:58207/api/rounds/29/chase?card_id=1833&rival_id=1832 [200 OK, 265B, 34ms]
   √  HTTP 200
   √  Ngưỡng 681 cs
 
 → 05 · Nhập 6,81
-  POST http://127.0.0.1:56108/api/rounds/29/cards/1833/attempts [201 Created, 174B, 35ms]
+  POST http://127.0.0.1:58207/api/rounds/29/cards/1833/attempts [201 Created, 174B, 23ms]
   √  HTTP 201
 
+→ 05b · Giải thích mốc 6,81 giây
+  GET http://127.0.0.1:58207/api/rounds/29/cards/1833/explanation?version=80 [200 OK, 892B, 20ms]
+  √  HTTP 200
+  √  K hạng 2
+  √  Giữ lượt 1, 2, 5
+  √  So lượt tốt nhất
+
 → 06 · Ngăn ghi đè dữ liệu cũ
-  POST http://127.0.0.1:56108/api/rounds/29/cards/1833/attempts [409 Conflict, 209B, 18ms]
+  POST http://127.0.0.1:58207/api/rounds/29/cards/1833/attempts [409 Conflict, 209B, 9ms]
   √  HTTP 409
 
 → 07 · Sửa về 6,85
-  PUT http://127.0.0.1:56108/api/rounds/29/cards/1833/attempts/5 [200 OK, 169B, 45ms]
+  PUT http://127.0.0.1:58207/api/rounds/29/cards/1833/attempts/5 [200 OK, 169B, 22ms]
   √  HTTP 200
 
 → 08 · So sánh hạng hai phiên bản
-  GET http://127.0.0.1:56108/api/rounds/29/compare?before=80&after=81 [200 OK, 745B, 21ms]
+  GET http://127.0.0.1:58207/api/rounds/29/compare?before=80&after=81 [200 OK, 745B, 14ms]
   √  HTTP 200
   √  Hai phiếu thay đổi
 
 → 09 · Nhật ký BTC
-  GET http://127.0.0.1:56108/api/rounds/29/history [200 OK, 12.13kB, 13ms]
+  GET http://127.0.0.1:58207/api/rounds/29/history [200 OK, 12.13kB, 20ms]
   √  HTTP 200
 
 → 10 · Chốt bản demo
-  POST http://127.0.0.1:56108/api/rounds/29/finalize [200 OK, 155B, 32ms]
+  POST http://127.0.0.1:58207/api/rounds/29/finalize [200 OK, 155B, 23ms]
   √  HTTP 200
 
 → 11 · Đăng ký thí sinh
-  POST http://127.0.0.1:56108/api/auth/register [201 Created, 194B, 260ms]
+  POST http://127.0.0.1:58207/api/auth/register [201 Created, 194B, 148ms]
   √  HTTP 201
 
 → 12 · Đăng nhập thí sinh
-  POST http://127.0.0.1:56108/api/auth/login [200 OK, 273B, 222ms]
+  POST http://127.0.0.1:58207/api/auth/login [200 OK, 273B, 224ms]
   √  HTTP 200
 
 → 13 · Tạo giải
-  POST http://127.0.0.1:56108/api/competitions [201 Created, 137B, 23ms]
+  POST http://127.0.0.1:58207/api/competitions [201 Created, 137B, 21ms]
   √  HTTP 201
 
 → 14 · Nội dung 6×6
-  POST http://127.0.0.1:56108/api/competitions/4/events [201 Created, 138B, 36ms]
+  POST http://127.0.0.1:58207/api/competitions/4/events [201 Created, 138B, 20ms]
   √  HTTP 201
 
 → 15 · Tạo vòng chỉ công bố khi chốt
-  POST http://127.0.0.1:56108/api/events/18/rounds [201 Created, 138B, 34ms]
+  POST http://127.0.0.1:58207/api/events/18/rounds [201 Created, 138B, 21ms]
   √  HTTP 201
 
 → 16 · Đăng ký dự thi
-  POST http://127.0.0.1:56108/api/events/18/registrations [201 Created, 141B, 33ms]
+  POST http://127.0.0.1:58207/api/events/18/registrations [201 Created, 141B, 19ms]
   √  HTTP 201
 
 → 17 · Danh sách đăng ký
-  GET http://127.0.0.1:56108/api/registrations?event_id=18 [200 OK, 213B, 13ms]
+  GET http://127.0.0.1:58207/api/registrations?event_id=18 [200 OK, 213B, 18ms]
   √  HTTP 200
 
 → 18 · Rút đơn trước khi chốt
-  DELETE http://127.0.0.1:56108/api/registrations/1403 [200 OK, 143B, 38ms]
+  DELETE http://127.0.0.1:58207/api/registrations/1403 [200 OK, 143B, 28ms]
   √  HTTP 200
 
 → 19 · Đăng ký lại
-  POST http://127.0.0.1:56108/api/events/18/registrations [201 Created, 141B, 32ms]
+  POST http://127.0.0.1:58207/api/events/18/registrations [201 Created, 141B, 28ms]
   √  HTTP 201
 
 → 20 · Duyệt
-  PUT http://127.0.0.1:56108/api/registrations/1403 [200 OK, 152B, 31ms]
+  PUT http://127.0.0.1:58207/api/registrations/1403 [200 OK, 152B, 29ms]
   √  HTTP 200
 
 → 21 · Bắt đầu
-  POST http://127.0.0.1:56108/api/rounds/30/start [200 OK, 165B, 35ms]
+  POST http://127.0.0.1:58207/api/rounds/30/start [200 OK, 165B, 34ms]
   √  HTTP 200
 
 → 22 · Tra phiếu của chính mình
-  GET http://127.0.0.1:56108/api/rounds/30/my-card [200 OK, 196B, 13ms]
+  GET http://127.0.0.1:58207/api/rounds/30/my-card [200 OK, 196B, 28ms]
   √  HTTP 200
   √  Đúng chủ phiếu, không lộ hạng
 
 → 23 · Từ chối thí sinh tự ghi điểm
-  POST http://127.0.0.1:56108/api/rounds/30/cards/1840/attempts [403 Forbidden, 195B, 8ms]
+  POST http://127.0.0.1:58207/api/rounds/30/cards/1840/attempts [403 Forbidden, 195B, 19ms]
   √  HTTP 403
 
 → 24 · Lượt 1
-  POST http://127.0.0.1:56108/api/rounds/30/cards/1840/attempts [201 Created, 173B, 32ms]
+  POST http://127.0.0.1:58207/api/rounds/30/cards/1840/attempts [201 Created, 173B, 26ms]
   √  HTTP 201
 
 → 25 · Lượt 2
-  POST http://127.0.0.1:56108/api/rounds/30/cards/1840/attempts [201 Created, 173B, 32ms]
+  POST http://127.0.0.1:58207/api/rounds/30/cards/1840/attempts [201 Created, 173B, 27ms]
   √  HTTP 201
 
 → 26 · Lượt 3
-  POST http://127.0.0.1:56108/api/rounds/30/cards/1840/attempts [201 Created, 173B, 41ms]
+  POST http://127.0.0.1:58207/api/rounds/30/cards/1840/attempts [201 Created, 173B, 19ms]
   √  HTTP 201
 
 → 27 · Gửi kiểm tra
-  POST http://127.0.0.1:56108/api/cards/1840/appeals [201 Created, 137B, 24ms]
+  POST http://127.0.0.1:58207/api/cards/1840/appeals [201 Created, 137B, 28ms]
   √  HTTP 201
 
 → 28 · Tra yêu cầu
-  GET http://127.0.0.1:56108/api/appeals [200 OK, 270B, 6ms]
+  GET http://127.0.0.1:58207/api/appeals [200 OK, 270B, 17ms]
   √  HTTP 200
 
 → 29 · Phản hồi
-  PUT http://127.0.0.1:56108/api/appeals/1 [200 OK, 174B, 32ms]
+  PUT http://127.0.0.1:58207/api/appeals/1 [200 OK, 174B, 21ms]
   √  HTTP 200
   √  Lưu phản hồi tiếng Việt
 
 → 30 · Chốt vòng
-  POST http://127.0.0.1:56108/api/rounds/30/finalize [200 OK, 154B, 39ms]
+  POST http://127.0.0.1:58207/api/rounds/30/finalize [200 OK, 154B, 29ms]
   √  HTTP 200
 
 → 31 · Kiểm tra Mo3
-  GET http://127.0.0.1:56108/api/rounds/30/rankings [200 OK, 564B, 13ms]
+  GET http://127.0.0.1:58207/api/rounds/30/rankings [200 OK, 564B, 10ms]
   √  HTTP 200
   √  Mo3 69,96
 
 → 32 · Đăng xuất thí sinh
-  POST http://127.0.0.1:56108/api/auth/logout [200 OK, 136B, 31ms]
+  POST http://127.0.0.1:58207/api/auth/logout [200 OK, 136B, 13ms]
   √  HTTP 200
 
 → 33 · Đăng xuất BTC
-  POST http://127.0.0.1:56108/api/auth/logout [200 OK, 136B, 30ms]
+  POST http://127.0.0.1:58207/api/auth/logout [200 OK, 136B, 25ms]
   √  HTTP 200
 
 ┌─────────────────────────┬───────────────────┬──────────────────┐
@@ -145,17 +152,17 @@ CubeRank Live · IE221
 ├─────────────────────────┼───────────────────┼──────────────────┤
 │              iterations │                 1 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│                requests │                33 │                0 │
+│                requests │                34 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│            test-scripts │                33 │                0 │
+│            test-scripts │                34 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
 │      prerequest-scripts │                 1 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│              assertions │                39 │                0 │
+│              assertions │                43 │                0 │
 ├─────────────────────────┴───────────────────┴──────────────────┤
-│ total run duration: 3.3s                                       │
+│ total run duration: 3.4s                                       │
 ├────────────────────────────────────────────────────────────────┤
-│ total data received: 21.52kB (approx)                          │
+│ total data received: 22.28kB (approx)                          │
 ├────────────────────────────────────────────────────────────────┤
-│ average response time: 47ms [min: 6ms, max: 260ms, s.d.: 60ms] │
+│ average response time: 40ms [min: 9ms, max: 301ms, s.d.: 60ms] │
 └────────────────────────────────────────────────────────────────┘
