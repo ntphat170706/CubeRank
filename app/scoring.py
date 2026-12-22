@@ -1,4 +1,5 @@
 """Mô hình thuần Python. Tất cả thời gian đều là số nguyên 1/100 giây (cs)."""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, replace
 from math import inf
@@ -75,13 +76,13 @@ class Format(ABC):
     def rank(self, cards: list[Card]) -> list[Result]:
         rows = [self.evaluate(c) for c in cards]
         waiting = [r for r in rows if r.status in ("pending", "absent")]
-        ranked = sorted((r for r in rows if r.status not in ("pending","absent")), key=self.key)
+        ranked = sorted((r for r in rows if r.status not in ("pending", "absent")), key=self.key)
         previous = None
         position = 0
         for i, r in enumerate(ranked, 1):
             if self.key(r) != previous:
                 position = i
-            ranked[i-1] = replace(r, rank=position)
+            ranked[i - 1] = replace(r, rank=position)
             previous = self.key(r)
         return ranked + waiting
 
@@ -110,10 +111,14 @@ class AverageOf5(Format):
                 low = mid + 1
             else:
                 high = mid - 1
-        return dict(limit_cs=limit, best_possible_cs=finish(1).score,
-                    worst_possible_cs=finish(DNF).score,
-                    wins_even_dnf=self.key(finish(DNF)) < self.key(rival),
-                    rival_score_cs=rival.score, rival_best_cs=rival.best)
+        return {
+            "limit_cs": limit,
+            "best_possible_cs": finish(1).score,
+            "worst_possible_cs": finish(DNF).score,
+            "wins_even_dnf": self.key(finish(DNF)) < self.key(rival),
+            "rival_score_cs": rival.score,
+            "rival_best_cs": rival.best,
+        }
 
 
 class MeanOf3(Format):
@@ -132,10 +137,19 @@ class BestOf3(Format):
 
 FORMATS = {"ao5": AverageOf5(), "mo3": MeanOf3(), "bo3": BestOf3()}
 EVENTS = {
-    "333": ("3×3", "ao5"), "222": ("2×2", "ao5"), "444": ("4×4", "ao5"),
-    "555": ("5×5", "ao5"), "666": ("6×6", "mo3"), "777": ("7×7", "mo3"),
-    "333bf": ("3×3 bịt mắt", "bo3"), "444bf": ("4×4 bịt mắt", "bo3"),
-    "555bf": ("5×5 bịt mắt", "bo3"), "333oh": ("3×3 một tay", "ao5"),
-    "minx": ("Megaminx", "ao5"), "pyram": ("Pyraminx", "ao5"),
-    "skewb": ("Skewb", "ao5"), "clock": ("Clock", "ao5"), "sq1": ("Square-1", "ao5")
+    "333": ("3×3", "ao5"),
+    "222": ("2×2", "ao5"),
+    "444": ("4×4", "ao5"),
+    "555": ("5×5", "ao5"),
+    "666": ("6×6", "mo3"),
+    "777": ("7×7", "mo3"),
+    "333bf": ("3×3 bịt mắt", "bo3"),
+    "444bf": ("4×4 bịt mắt", "bo3"),
+    "555bf": ("5×5 bịt mắt", "bo3"),
+    "333oh": ("3×3 một tay", "ao5"),
+    "minx": ("Megaminx", "ao5"),
+    "pyram": ("Pyraminx", "ao5"),
+    "skewb": ("Skewb", "ao5"),
+    "clock": ("Clock", "ao5"),
+    "sq1": ("Square-1", "ao5"),
 }

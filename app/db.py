@@ -1,4 +1,5 @@
 """Một kết nối cho mỗi thao tác. Giao dịch ghi được tuần tự hoá bằng BEGIN IMMEDIATE."""
+
 import hashlib
 import hmac
 import secrets
@@ -27,12 +28,16 @@ def database(path, write=False):
 
 def password_hash(password, salt=None):
     salt = salt or secrets.token_hex(16)
-    digest = hashlib.scrypt(password.encode(),salt=bytes.fromhex(salt),n=2**15,r=8,p=1,maxmem=67108864)
+    digest = hashlib.scrypt(
+        password.encode(), salt=bytes.fromhex(salt), n=2**15, r=8, p=1, maxmem=67108864
+    )
     return salt + ":" + digest.hex()
 
 
 def verify(password, stored):
-    return bool(stored) and hmac.compare_digest(password_hash(password,stored.split(":")[0]),stored)
+    return bool(stored) and hmac.compare_digest(
+        password_hash(password, stored.split(":")[0]), stored
+    )
 
 
 def token_hash(token):
@@ -41,20 +46,26 @@ def token_hash(token):
 
 def initialize(path=DEFAULT, *, admin_password=None, seed=True):
     from .seed import create_demo, import_archive
-    path=Path(path)
-    path.parent.mkdir(parents=True,exist_ok=True)
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     with database(path) as db:
-        db.executescript("PRAGMA journal_mode=WAL;\n"+Path(__file__).with_name("schema.sql").read_text("utf-8"))
-    with database(path,write=True) as db:
+        db.executescript(
+            "PRAGMA journal_mode=WAL;\n" + Path(__file__).with_name("schema.sql").read_text("utf-8")
+        )
+    with database(path, write=True) as db:
         if db.execute("SELECT 1 FROM accounts WHERE role='organizer'").fetchone():
             return
-        password=admin_password or secrets.token_urlsafe(12)
-        db.execute("INSERT INTO accounts(username,name,password_hash,role) VALUES ('admin','Ban tổ chức',?,'organizer')",(password_hash(password),))
+        password = admin_password or secrets.token_urlsafe(12)
+        db.execute(
+            "INSERT INTO accounts(username,name,password_hash,role) VALUES ('admin','Ban tổ chức',?,'organizer')",
+            (password_hash(password),),
+        )
         if seed:
             import_archive(db)
             create_demo(db)
         if not admin_password:
-            path.with_suffix(".admin.txt").write_text("admin\n"+password+"\n",encoding="utf-8")
+            path.with_suffix(".admin.txt").write_text("admin\n" + password + "\n", encoding="utf-8")
 
 
 ROUND_SELECT = """SELECT r.*, e.code, c.id competition_id,c.name competition,c.source
@@ -63,18 +74,32 @@ ROUND_SELECT = """SELECT r.*, e.code, c.id competition_id,c.name competition,c.s
 
 def read_cards(db, round_id, version):
     """Dựng lại phiếu theo thứ tự sửa, kể cả khi sửa lượt 1 sau lượt 5."""
-    cards = db.execute("""SELECT c.id,a.name,c.cutoff FROM cards c
+    cards = db.execute(
+        """SELECT c.id,a.name,c.cutoff FROM cards c
         JOIN registrations g ON g.id=c.registration_id JOIN accounts a ON a.id=g.user_id
-        WHERE c.round_id=? ORDER BY a.name,c.id""",(round_id,)).fetchall()
+        WHERE c.round_id=? ORDER BY a.name,c.id""",
+        (round_id,),
+    ).fetchall()
     attempts = {c["id"]: {} for c in cards}
-    for r in db.execute("""SELECT card_id,attempt_no,raw_cs,penalty_cs FROM revisions
-          WHERE round_id=? AND version<=? ORDER BY version""",(round_id,version)):
-        attempts[r["card_id"]][r["attempt_no"]] = Attempt(r["raw_cs"],r["penalty_cs"])
-    return [Card(c["id"],c["name"],tuple(attempts[c["id"]].values()),bool(c["cutoff"])) for c in cards]
+    for r in db.execute(
+        """SELECT card_id,attempt_no,raw_cs,penalty_cs FROM revisions
+          WHERE round_id=? AND version<=? ORDER BY version""",
+        (round_id, version),
+    ):
+        attempts[r["card_id"]][r["attempt_no"]] = Attempt(r["raw_cs"], r["penalty_cs"])
+    return [
+        Card(c["id"], c["name"], tuple(attempts[c["id"]].values()), bool(c["cutoff"]))
+        for c in cards
+    ]
 
 
 def make_card(db, event, rnd, user, cutoff=False):
-    db.execute("""INSERT OR IGNORE INTO registrations(event_id,user_id,approved) VALUES(?,?,1)""",(event,user))
-    return db.execute("""INSERT INTO cards(round_id,registration_id,event_id,cutoff)
+    db.execute(
+        """INSERT OR IGNORE INTO registrations(event_id,user_id,approved) VALUES(?,?,1)""",
+        (event, user),
+    )
+    return db.execute(
+        """INSERT INTO cards(round_id,registration_id,event_id,cutoff)
         SELECT ?,id,?,? FROM registrations WHERE event_id=? AND user_id=?""",
-        (rnd,event,cutoff,event,user)).lastrowid
+        (rnd, event, cutoff, event, user),
+    ).lastrowid
