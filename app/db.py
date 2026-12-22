@@ -75,10 +75,13 @@ ROUND_SELECT = """SELECT r.*, e.code, c.id competition_id,c.name competition,c.s
 def read_cards(db, round_id, version):
     """Dựng lại phiếu theo thứ tự sửa, kể cả khi sửa lượt 1 sau lượt 5."""
     cards = db.execute(
-        """SELECT c.id,a.name,c.cutoff FROM cards c
+        """SELECT c.id,a.name,
+           (c.cutoff AND NOT EXISTS (
+             SELECT 1 FROM revisions z WHERE z.card_id=c.id AND z.version>?
+           )) AS cutoff FROM cards c
         JOIN registrations g ON g.id=c.registration_id JOIN accounts a ON a.id=g.user_id
         WHERE c.round_id=? ORDER BY a.name,c.id""",
-        (round_id,),
+        (version, round_id),
     ).fetchall()
     attempts = {c["id"]: {} for c in cards}
     for r in db.execute(

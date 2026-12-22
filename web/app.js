@@ -48,6 +48,23 @@ function hero(label,headline,context,tiles){
   $("context").textContent=context;
   $("tiles").innerHTML=tiles.map((s,i)=>'<span class="'+(i===tiles.length-1?"target":"")+'">'+escapeText(s)+"</span>").join("");
 }
+async function showTarget(candidate,rival){
+  const current=data;
+  const demo=data.round.source==="demo";
+  const name=row=>demo?row.name.replace("Thí sinh ",""):row.name;
+  const label="LƯỢT CUỐI · "+candidate.name.toLocaleUpperCase("vi");
+  const times=candidate.times.map(seconds);
+  hero(label,"Còn một lượt quyết định","Đang tính mốc vượt "+name(rival)+"…",times);
+  const query=new URLSearchParams({card_id:candidate.id,rival_id:rival.id,version:current.version});
+  const x=await api("/rounds/"+rid+"/chase?"+query);
+  if(data!==current)return;
+  let title="Cần "+seconds(x.limit_cs)+" giây trở xuống để vượt "+name(rival);
+  if(x.wins_even_dnf)title=name(candidate)+" đã chắc chắn vượt "+name(rival);
+  else if(x.limit_cs===null)title=name(candidate)+" không thể vượt "+name(rival);
+  else times.push("Mốc "+seconds(x.limit_cs));
+  hero(label,title,name(rival)+" đạt "+seconds(x.rival_score_cs)+
+    " giây. Nếu bằng Ao5, so lượt nhanh nhất của hai thí sinh.",times);
+}
 function render(){
   const {rows,round:r,size,version,format,title}=data;
   const ready=rows.filter(x=>x.rank).length;
@@ -59,8 +76,10 @@ function render(){
   $("state").className=!browsing&&r.state==="live"?"live":"";
   $("seek").max=r.version;
   $("seek").value=version;
-  $("version").textContent=version+" / "+r.version;
-  $("summary").textContent=ready+"/"+rows.length+" đã xếp hạng · Đơn vị giây";
+  $("version").textContent="v"+version+" / v"+r.version;
+  const recorded=rows.reduce((total,row)=>total+row.times.length,0);
+  const total=r.source==="archive"?r.version:rows.length*size;
+  $("summary").textContent=recorded+"/"+total+" lượt · "+ready+"/"+rows.length+" đã xếp hạng · Đơn vị giây";
   $("columns").innerHTML="<tr><th>Hạng</th><th>Thí sinh</th>"+
     Array.from({length:size},(_,i)=>'<th class="single">Lượt '+(i+1)+"</th>").join("")+
     "<th>Nhanh nhất</th><th>"+format.toUpperCase()+"</th></tr>";
@@ -73,21 +92,15 @@ function render(){
   const f=rows.find(x=>x.name==="Thí sinh F");
   const slots=row=>Array.from({length:size},(_,i)=>seconds(row.times[i]));
   if(r.source==="demo"&&k.times.length===4&&f.status==="complete"){
-    const current=data;
-    hero("TRANH HẠNG 2 · THÍ SINH K","Còn một lượt quyết định","Đang tính mốc vượt F…",slots(k));
-    api("/rounds/"+rid+"/chase?card_id="+k.id+"&rival_id="+f.id+"&version="+version).then(x=>{
-      if(data!==current)return;
-      hero("LƯỢT CUỐI · THÍ SINH K",x.wins_even_dnf?"K đã chắc chắn vượt F":x.limit_cs===null?"K không thể vượt F":
-       "Cần "+seconds(x.limit_cs)+" giây trở xuống để vượt F",
-       "F đạt "+seconds(f.score_cs)+" giây. Nếu bằng Ao5, so lượt nhanh nhất của hai thí sinh.",
-       [...slots(k).slice(0,4),"Mốc "+seconds(x.limit_cs)]);
-    }).catch(warn);
+    showTarget(k,f).catch(warn);
   }else if(r.source==="demo"&&k.rank&&f.rank){
     hero("KẾT QUẢ ĐỐI ĐẦU · K VÀ F","K đứng hạng "+k.rank+" · "+seconds(k.score_cs)+" giây",
      k.score_cs===f.score_cs?"Bằng Ao5. Lượt tốt nhất của K là "+seconds(k.best_cs)+" và F là "+seconds(f.best_cs)+" giây.":
      "Thí sinh F đạt "+seconds(f.score_cs)+" giây và xếp hạng "+f.rank+".",slots(k));
+  }else if(format==="ao5"&&entrant?.status==="pending"&&entrant.times.length===4&&best?.status==="complete"){
+    showTarget(entrant,best).catch(warn);
   }else if(entrant){
-    hero(entrant.rank?"DẪN ĐẦU":"ĐANG THI",entrant.name+(entrant.rank?" · "+seconds(entrant.score_cs)+" giây":""),
+    hero(entrant.rank?"DẪN ĐẦU":"ĐANG THI",entrant.name+(entrant.rank?" · "+seconds(entrant.score_cs)+(entrant.score_cs>0?" giây":""):""),
      entrant.status==="pending"?"Đã ghi nhận "+entrant.times.length+"/"+size+" lượt. Đủ lượt mới xếp hạng.":"Thành tích đơn tốt nhất · "+seconds(entrant.best_cs),slots(entrant));
   }else hero("CHƯA BẮT ĐẦU","Đang chuẩn bị vòng thi","Ban tổ chức cần chốt danh sách dự thi.",[]);
   renderRows();
@@ -122,7 +135,10 @@ async function catalog(prefer){
   const c=await api("/catalog");
   $("pick").replaceChildren();
   const rounds=c.rounds.filter(r=>admin()||r.state==="final"||r.state==="live"&&r.visibility==="public");
-  for(const r of rounds)option($("pick"),r.id,r.competition+" #"+r.competition_id+" · "+c.formats[r.code][0]+" · "+r.name);
+  for(const r of rounds){
+    const shortTitle=r.source==="archive"?"VN 2025":r.source==="demo"?"Demo #"+r.competition_id:r.competition;
+    option($("pick"),r.id,shortTitle+" · "+c.formats[r.code][0]+" · "+r.name);
+  }
   $("copy").hidden=!admin();
   $("auth").textContent=profile?"Đăng xuất · "+profile.name:"Đăng nhập";
   if(rounds.length)await watch(rounds.find(r=>r.id===prefer)?.id??rounds[0].id);
